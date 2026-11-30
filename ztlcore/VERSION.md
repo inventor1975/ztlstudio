@@ -3,6 +3,7 @@
 These 14 modules (plus three of its stands) are the ZTL logic kernel (the judge), vendored from the ZTL repository so introspect
 clones and runs self-contained. **Source of truth: https://github.com/inventor1975/ZTL**
 
+Vendored 2026-11-30: znumsolve.py, zseries.py, zlogexact.py, znumjudge.py, zpassport.py from inventor1975/ZTL @ 5d482bc (znumsolve a1972af: a root is an answer where the claim's VALUE is T under it, roots left over are said; zseries 0e2c602: the |J_n| <= 1 clamp removed, an unproved premise; the others wording and Lean ties only); the studio's zfl.py and zfldoc.py take ZTL's E_FORM_TYPE hunk of 25ac720 (a wrong TYPE at the door - `rows` not a list, `true` in a text cell - is a refusal, not an exception); NOT taken: W_QZ_FIELD / W_UNREAD_FIELD / check_plan (they change what the studio's report says - a separate decision);
 Vendored 2026-11-25 (02:00): zfunc.py and znumjudge.py from inventor1975/ZTL @ 505bff2 (integer words gcd lcm fib totient isprime; floor/ceil of a real); zfl.py: its FUNCTION_WORDS line only (the studio keeps its own zfl);
 Vendored 2026-11-25 (night): znum.py from inventor1975/ZTL @ 0d9bc90 (an exact polynomial identity decides ==: the difference of the sides as a polynomial with rational coefficients, c^(linear) atoms; only the zero polynomial decides);
 Vendored 2026-11-25 (later): znum.py from inventor1975/ZTL @ e173830 (an undecided ifpos branch with no readings is a mark, not E);

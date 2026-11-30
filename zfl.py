@@ -716,6 +716,10 @@ def expand_sets(field, own_rows, claim):
     return rows, None
 
 
+# THE CELLS THAT ARE READ AS TEXT: every column of a row that is not a yes/no flag. A truth value there is a wrong
+# TYPE (see coerce): `true` cannot be turned into text without inventing the text. (ported from ZTL @ 25ac720)
+TEXT_CELLS = frozenset(c["key"] for c in COLUMNS if c.get("type") != "bool")
+
 def coerce(doc):
     """A document arriving as JSON has JSON's types, not ours: a model that
     writes `"value": 3000` is not wrong, and neither is a caller who does.
@@ -758,7 +762,19 @@ def coerce(doc):
         out["bounds"] = [cert]
     elif isinstance(cert, list):
         out["bounds"] = [c for c in cert if isinstance(c, dict)][:MAX_CERTIFICATES]
-    for r in (doc.get("rows") or []):
+    # A WRONG TYPE AT THE DOOR IS A REFUSAL, NOT AN EXCEPTION (ported 2026-11-30 from inventor1975/ZTL @ 25ac720; found
+    # by fuzzing the QZ judge, reproduced with zfl.run alone: `"rows": 1.5` raised TypeError in the loop below, and
+    # `true` in a text cell stayed a truth value and raised at the first `.strip()` or `len()` in validate). A number in
+    # a cell is text written without quotes; `false` and null read as an empty cell, as before; `true` has no text, and
+    # `rows` that is not a list has no rows. Both are said by validate as E_FORM_TYPE, addressed to the cell. Carried in
+    # the document, because coerce runs more than once and the second pass no longer sees the original value.
+    type_errors = [list(e) for e in doc.get("_type_errors") or [] if isinstance(e, (list, tuple)) and len(e) == 2]
+    rows_in = doc.get("rows")
+    if rows_in is not None and not isinstance(rows_in, (list, tuple)):
+        if rows_in not in ("", 0, False):     # an empty stand-in for "no rows" stays E_EMPTY, as before
+            type_errors.append(["rows", f"'rows' is a list of rows; here it is {type(rows_in).__name__}"])
+        rows_in = []
+    for r in (rows_in or []):
         if not isinstance(r, dict) or r.get("from_sets"):
             continue                          # membership rows are re-made below, never carried over
         row = {}
@@ -772,11 +788,17 @@ def coerce(doc):
                 row[k] = "[" + ",".join(str(e).strip() for e in v) + "]"
             elif v is None:
                 row[k] = ""
+            elif v is True and k in TEXT_CELLS:
+                type_errors.append([f"row {len(out['rows']) + 1} / {k}",
+                                    f"a truth value (true) where text is read: write the {k} as text, in quotes"])
+                row[k] = ""
             elif isinstance(v, bool):
                 row[k] = v
             else:
                 row[k] = str(v)
         out["rows"].append(row)
+    if type_errors:
+        out["_type_errors"] = type_errors
     # NAIVE SETS: membership cells become rows here, at the one door every reader passes (run, validate, backread).
     sets = doc.get("sets")
     if sets:
@@ -829,6 +851,8 @@ def validate(doc):
     _cmp_rows = compare_rows(rows)            # ONCE: per row it was O(rows^2) (the robustness check F5 caught it)
     if doc.get("sets_refused"):
         issues.append(_issue("error", "E_SETS", "sets", doc["sets_refused"]))
+    for _w, _h in doc.get("_type_errors") or []:
+        issues.append(_issue("error", "E_FORM_TYPE", _w, _h))
     if not rows:
         issues.append(_issue("error", "E_EMPTY", "table",
                              "the table has no rows"))

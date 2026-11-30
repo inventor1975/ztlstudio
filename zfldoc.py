@@ -110,6 +110,13 @@ CODE_HELP = {
                   "утверждение приравнено к числу знаком `=` — никакое прочтение не делает истинностное значение числом"),
     "E_CONVENTION": ("a convention also marked as separate measurements, or on a row with no value",
                      "договорённость, помеченная ещё и как отдельные измерения, или на строке без значения"),
+    "E_FORM_TYPE": ("a value of the wrong kind where the table is read: `rows` that is not a list of rows, or a "
+                    "truth value (true) in a cell that holds text. A number in a cell is read as text written "
+                    "without quotes; null and false are an empty cell; true is neither — write the cell as text, "
+                    "in quotes",
+                    "значение не того вида там, где читается таблица: `rows` — не список строк, либо истинностное "
+                    "значение (true) в текстовой ячейке. Число в ячейке читается как текст без кавычек; null и "
+                    "false — пустая ячейка; true — ни то ни другое: запишите ячейку текстом, в кавычках"),
     "E_SETS": ("the sets cannot be read, or are over the public limits, or a row has a membership cell's name",
                "множества не читаются, или превышают публичные пределы, или строка носит имя клетки a_in_S"),
     "E_EXPIRY_NO_GROUND": (
