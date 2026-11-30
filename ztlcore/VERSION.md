@@ -54,3 +54,4 @@ Earlier: 2026-09-13 @ f0a2f50; refreshed 2026-09-21 to 9fde0fd and 383ffb4 (this
 was not updated then — the files were; checked file by file on 2026-09-24).
 To refresh: copy fixedpoint/zbackward/zbackward_tree/zbook/zmodal/znum/znumjudge/znumsolve/zpassport/ztime/ztl/ztljudge/zverify.py
 from the ZTL repo root into this directory.
+Vendored 2026-11-30 (second): ztljudge.py, zreach.py from inventor1975/ZTL @ a3c7dd9 (the repeated-atom cap on the FORM: past 10 repeated atoms IF STABLE by zreach, the grade by its budget path; UNSETTLED where the completions were not searched); the studio's zfl.py takes ZTL's hunks of 8e58c95 (_form_fits, MAX_SHARED = 10: zreach.width of the formula the judge reads) and zfldoc.py the new E_TOOBIG entry; test_zfl 11b follows the rule (11 conjuncts (b | ~b) pass, xor of 11 <-> xor of 11 is capped).

@@ -97,6 +97,7 @@
 <tr><td><code>E_EMPTY</code></td><td>the table has no rows</td></tr>
 <tr><td><code>E_EXPIRY_NO_GROUND</code></td><td>a clock on a row that has no earned ground to lose</td></tr>
 <tr><td><code>E_FORMULA</code></td><td>the defining formula does not parse</td></tr>
+<tr><td><code>E_FORM_TYPE</code></td><td>a value of the wrong kind where the table is read: `rows` that is not a list of rows, or a truth value (true) in a cell that holds text. A number in a cell is read as text written without quotes; null and false are an empty cell; true is neither — write the cell as text, in quotes</td></tr>
 <tr><td><code>E_GROUND_SPACES</code></td><td>a ground with a space in it — a ground is one word, because it names a document</td></tr>
 <tr><td><code>E_INDEPENDENT</code></td><td>independence groups that are not a list of lists of row names, a statement in two groups, or text that is neither true nor groups</td></tr>
 <tr><td><code>E_KIND</code></td><td>a kind of ground outside the list</td></tr>
@@ -105,12 +106,11 @@
 <tr><td><code>E_NONAME</code></td><td>a row without a name</td></tr>
 <tr><td><code>E_NO_VALUE</code></td><td>a name the claim reads as a number has no value — give it a number, an interval, or ? if it is what the question asks for</td></tr>
 <tr><td><code>E_NUMBER_AS_STATEMENT</code></td><td>a name with a value is a number, and it stands where a statement goes — compare it (x &gt; 0); a square is x*x, since ^ is XOR</td></tr>
-<tr><td><code>E_OPEN_INTERVAL</code></td><td>an open bound like (0,10) — put the strictness in the claim instead</td></tr>
 <tr><td><code>E_RESERVED</code></td><td>a constant, connective or function of the language used as a row name — it silently changes the reading</td></tr>
 <tr><td><code>E_SCALE</code></td><td>a scale that is not empty/int/decimalK/fracM, or out of bounds</td></tr>
 <tr><td><code>E_SETS</code></td><td>the sets cannot be read, or are over the public limits, or a row has a membership cell&#x27;s name</td></tr>
 <tr><td><code>E_STATUS</code></td><td>a status outside the four</td></tr>
-<tr><td><code>E_TOOBIG</code></td><td>more than 10 atoms NAMED MORE THAN ONCE in the formulas, or more than 64 atoms in all. The exact guarantee branches only on atoms that repeat; an atom named once costs almost nothing (40 read-once atoms: under 0.01 s; 30 repeated atoms in a pigeonhole witness: 0.66 s — measured 2026-09-29). Rows are not capped. Split the question, not the table</td></tr>
+<tr><td><code>E_TOOBIG</code></td><td>more than 10 atoms named more than once MEET AT ONE PLACE in the formula (where two of its branches both mention them), or more than 64 atoms in all. The exact guarantee branches only there: 100 conjuncts (x -&gt; x) share nothing and pass, &quot;xor of 11 &lt;-&gt; xor of 11&quot; meets at its root and does not (measured 2026-11-30). An atom named once costs almost nothing. Rows are not capped. Split the question, not the table</td></tr>
 <tr><td><code>E_TOOLONG</code></td><td>a formula longer than 2000 characters — the readers cost the square of the length (4.6 s at 39 KB, 0.21 s at 4 KB, measured 2026-09-24); split the question</td></tr>
 <tr><td><code>E_TOOMANYEVENTS</code></td><td>more than 6 expiry events in one document — the epoch floor reads the claim on both sides of each (800 events cost 76.7 s, measured 2026-09-27); split the question</td></tr>
 <tr><td><code>E_TYPE_EQ</code></td><td>a statement set equal to a number with `=` — no reading makes a truth value equal to a number</td></tr>
@@ -214,6 +214,7 @@
 <tr><td><code>E_EMPTY</code></td><td>в таблице нет строк</td></tr>
 <tr><td><code>E_EXPIRY_NO_GROUND</code></td><td>часы на строке, которой нечего терять: истекать может только заработанное</td></tr>
 <tr><td><code>E_FORMULA</code></td><td>определяющая формула не разбирается</td></tr>
+<tr><td><code>E_FORM_TYPE</code></td><td>значение не того вида там, где читается таблица: `rows` — не список строк, либо истинностное значение (true) в текстовой ячейке. Число в ячейке читается как текст без кавычек; null и false — пустая ячейка; true — ни то ни другое: запишите ячейку текстом, в кавычках</td></tr>
 <tr><td><code>E_GROUND_SPACES</code></td><td>основание с пробелом — оно одно слово, потому что называет документ</td></tr>
 <tr><td><code>E_INDEPENDENT</code></td><td>группы независимости — не список списков имён строк, утверждение в двух группах, или текст — ни true, ни группы</td></tr>
 <tr><td><code>E_KIND</code></td><td>вид основания вне списка</td></tr>
@@ -222,12 +223,11 @@
 <tr><td><code>E_NONAME</code></td><td>строка без имени</td></tr>
 <tr><td><code>E_NO_VALUE</code></td><td>имя, которое утверждение читает как число, без величины — дайте число, интервал или ?, если его и ищут</td></tr>
 <tr><td><code>E_NUMBER_AS_STATEMENT</code></td><td>имя со значением — число, а стоит на месте утверждения — сравните его (x &gt; 0); квадрат — x*x, потому что ^ это XOR</td></tr>
-<tr><td><code>E_OPEN_INTERVAL</code></td><td>открытая граница вроде (0,10) — строгость пишется в утверждении</td></tr>
 <tr><td><code>E_RESERVED</code></td><td>константа, связка или функция языка в роли имени строки — молча меняет разбор</td></tr>
 <tr><td><code>E_SCALE</code></td><td>шкала не пустая/int/decimalK/fracM либо вне границ</td></tr>
 <tr><td><code>E_SETS</code></td><td>множества не читаются, или превышают публичные пределы, или строка носит имя клетки a_in_S</td></tr>
 <tr><td><code>E_STATUS</code></td><td>статус вне четырёх</td></tr>
-<tr><td><code>E_TOOBIG</code></td><td>больше 10 атомов, НАЗВАННЫХ БОЛЕЕ ОДНОГО РАЗА, или больше 64 атомов всего. Точная гарантия ветвится только по повторным атомам; атом, названный один раз, почти бесплатен (40 таких — меньше 0,01 с; 30 повторных в формуле о голубях — 0,66 с, промерено 29.09.2026). Строки НЕ ограничены. Делить надо вопрос, а не таблицу</td></tr>
+<tr><td><code>E_TOOBIG</code></td><td>больше 10 атомов, названных более одного раза, СХОДЯТСЯ В ОДНОМ МЕСТЕ формулы (где обе её ветви их называют), или больше 64 атомов всего. Точная гарантия ветвится только там: 100 конъюнктов (x -&gt; x) ничего не делят и проходят, «xor из 11 &lt;-&gt; xor из 11» сходится в корне и не проходит (промерено 30.11.2026). Атом, названный один раз, почти бесплатен. Строки НЕ ограничены. Делить надо вопрос, а не таблицу</td></tr>
 <tr><td><code>E_TOOLONG</code></td><td>формула длиннее 2000 знаков — чтение стоит квадрат длины (4,6 с на 39 КБ, 0,21 с на 4 КБ, промерено 24.09.2026); разделите вопрос</td></tr>
 <tr><td><code>E_TOOMANYEVENTS</code></td><td>больше 6 событий истечения в одном документе — эпохальный пол читает утверждение по обе стороны каждого (800 событий — 76,7 с, промерено 27.09.2026); разделите вопрос</td></tr>
 <tr><td><code>E_TYPE_EQ</code></td><td>утверждение приравнено к числу знаком `=` — никакое прочтение не делает истинностное значение числом</td></tr>
@@ -331,6 +331,7 @@
 <tr><td><code>E_EMPTY</code></td><td>the table has no rows</td></tr>
 <tr><td><code>E_EXPIRY_NO_GROUND</code></td><td>a clock on a row that has no earned ground to lose</td></tr>
 <tr><td><code>E_FORMULA</code></td><td>the defining formula does not parse</td></tr>
+<tr><td><code>E_FORM_TYPE</code></td><td>a value of the wrong kind where the table is read: `rows` that is not a list of rows, or a truth value (true) in a cell that holds text. A number in a cell is read as text written without quotes; null and false are an empty cell; true is neither — write the cell as text, in quotes</td></tr>
 <tr><td><code>E_GROUND_SPACES</code></td><td>a ground with a space in it — a ground is one word, because it names a document</td></tr>
 <tr><td><code>E_INDEPENDENT</code></td><td>independence groups that are not a list of lists of row names, a statement in two groups, or text that is neither true nor groups</td></tr>
 <tr><td><code>E_KIND</code></td><td>a kind of ground outside the list</td></tr>
@@ -339,12 +340,11 @@
 <tr><td><code>E_NONAME</code></td><td>a row without a name</td></tr>
 <tr><td><code>E_NO_VALUE</code></td><td>a name the claim reads as a number has no value — give it a number, an interval, or ? if it is what the question asks for</td></tr>
 <tr><td><code>E_NUMBER_AS_STATEMENT</code></td><td>a name with a value is a number, and it stands where a statement goes — compare it (x &gt; 0); a square is x*x, since ^ is XOR</td></tr>
-<tr><td><code>E_OPEN_INTERVAL</code></td><td>an open bound like (0,10) — put the strictness in the claim instead</td></tr>
 <tr><td><code>E_RESERVED</code></td><td>a constant, connective or function of the language used as a row name — it silently changes the reading</td></tr>
 <tr><td><code>E_SCALE</code></td><td>a scale that is not empty/int/decimalK/fracM, or out of bounds</td></tr>
 <tr><td><code>E_SETS</code></td><td>the sets cannot be read, or are over the public limits, or a row has a membership cell&#x27;s name</td></tr>
 <tr><td><code>E_STATUS</code></td><td>a status outside the four</td></tr>
-<tr><td><code>E_TOOBIG</code></td><td>more than 10 atoms NAMED MORE THAN ONCE in the formulas, or more than 64 atoms in all. The exact guarantee branches only on atoms that repeat; an atom named once costs almost nothing (40 read-once atoms: under 0.01 s; 30 repeated atoms in a pigeonhole witness: 0.66 s — measured 2026-09-29). Rows are not capped. Split the question, not the table</td></tr>
+<tr><td><code>E_TOOBIG</code></td><td>more than 10 atoms named more than once MEET AT ONE PLACE in the formula (where two of its branches both mention them), or more than 64 atoms in all. The exact guarantee branches only there: 100 conjuncts (x -&gt; x) share nothing and pass, &quot;xor of 11 &lt;-&gt; xor of 11&quot; meets at its root and does not (measured 2026-11-30). An atom named once costs almost nothing. Rows are not capped. Split the question, not the table</td></tr>
 <tr><td><code>E_TOOLONG</code></td><td>a formula longer than 2000 characters — the readers cost the square of the length (4.6 s at 39 KB, 0.21 s at 4 KB, measured 2026-09-24); split the question</td></tr>
 <tr><td><code>E_TOOMANYEVENTS</code></td><td>more than 6 expiry events in one document — the epoch floor reads the claim on both sides of each (800 events cost 76.7 s, measured 2026-09-27); split the question</td></tr>
 <tr><td><code>E_TYPE_EQ</code></td><td>a statement set equal to a number with `=` — no reading makes a truth value equal to a number</td></tr>
@@ -448,6 +448,7 @@
 <tr><td><code>E_EMPTY</code></td><td>the table has no rows</td></tr>
 <tr><td><code>E_EXPIRY_NO_GROUND</code></td><td>a clock on a row that has no earned ground to lose</td></tr>
 <tr><td><code>E_FORMULA</code></td><td>the defining formula does not parse</td></tr>
+<tr><td><code>E_FORM_TYPE</code></td><td>a value of the wrong kind where the table is read: `rows` that is not a list of rows, or a truth value (true) in a cell that holds text. A number in a cell is read as text written without quotes; null and false are an empty cell; true is neither — write the cell as text, in quotes</td></tr>
 <tr><td><code>E_GROUND_SPACES</code></td><td>a ground with a space in it — a ground is one word, because it names a document</td></tr>
 <tr><td><code>E_INDEPENDENT</code></td><td>independence groups that are not a list of lists of row names, a statement in two groups, or text that is neither true nor groups</td></tr>
 <tr><td><code>E_KIND</code></td><td>a kind of ground outside the list</td></tr>
@@ -456,12 +457,11 @@
 <tr><td><code>E_NONAME</code></td><td>a row without a name</td></tr>
 <tr><td><code>E_NO_VALUE</code></td><td>a name the claim reads as a number has no value — give it a number, an interval, or ? if it is what the question asks for</td></tr>
 <tr><td><code>E_NUMBER_AS_STATEMENT</code></td><td>a name with a value is a number, and it stands where a statement goes — compare it (x &gt; 0); a square is x*x, since ^ is XOR</td></tr>
-<tr><td><code>E_OPEN_INTERVAL</code></td><td>an open bound like (0,10) — put the strictness in the claim instead</td></tr>
 <tr><td><code>E_RESERVED</code></td><td>a constant, connective or function of the language used as a row name — it silently changes the reading</td></tr>
 <tr><td><code>E_SCALE</code></td><td>a scale that is not empty/int/decimalK/fracM, or out of bounds</td></tr>
 <tr><td><code>E_SETS</code></td><td>the sets cannot be read, or are over the public limits, or a row has a membership cell&#x27;s name</td></tr>
 <tr><td><code>E_STATUS</code></td><td>a status outside the four</td></tr>
-<tr><td><code>E_TOOBIG</code></td><td>more than 10 atoms NAMED MORE THAN ONCE in the formulas, or more than 64 atoms in all. The exact guarantee branches only on atoms that repeat; an atom named once costs almost nothing (40 read-once atoms: under 0.01 s; 30 repeated atoms in a pigeonhole witness: 0.66 s — measured 2026-09-29). Rows are not capped. Split the question, not the table</td></tr>
+<tr><td><code>E_TOOBIG</code></td><td>more than 10 atoms named more than once MEET AT ONE PLACE in the formula (where two of its branches both mention them), or more than 64 atoms in all. The exact guarantee branches only there: 100 conjuncts (x -&gt; x) share nothing and pass, &quot;xor of 11 &lt;-&gt; xor of 11&quot; meets at its root and does not (measured 2026-11-30). An atom named once costs almost nothing. Rows are not capped. Split the question, not the table</td></tr>
 <tr><td><code>E_TOOLONG</code></td><td>a formula longer than 2000 characters — the readers cost the square of the length (4.6 s at 39 KB, 0.21 s at 4 KB, measured 2026-09-24); split the question</td></tr>
 <tr><td><code>E_TOOMANYEVENTS</code></td><td>more than 6 expiry events in one document — the epoch floor reads the claim on both sides of each (800 events cost 76.7 s, measured 2026-09-27); split the question</td></tr>
 <tr><td><code>E_TYPE_EQ</code></td><td>a statement set equal to a number with `=` — no reading makes a truth value equal to a number</td></tr>
@@ -565,6 +565,7 @@
 <tr><td><code>E_EMPTY</code></td><td>the table has no rows</td></tr>
 <tr><td><code>E_EXPIRY_NO_GROUND</code></td><td>a clock on a row that has no earned ground to lose</td></tr>
 <tr><td><code>E_FORMULA</code></td><td>the defining formula does not parse</td></tr>
+<tr><td><code>E_FORM_TYPE</code></td><td>a value of the wrong kind where the table is read: `rows` that is not a list of rows, or a truth value (true) in a cell that holds text. A number in a cell is read as text written without quotes; null and false are an empty cell; true is neither — write the cell as text, in quotes</td></tr>
 <tr><td><code>E_GROUND_SPACES</code></td><td>a ground with a space in it — a ground is one word, because it names a document</td></tr>
 <tr><td><code>E_INDEPENDENT</code></td><td>independence groups that are not a list of lists of row names, a statement in two groups, or text that is neither true nor groups</td></tr>
 <tr><td><code>E_KIND</code></td><td>a kind of ground outside the list</td></tr>
@@ -573,12 +574,11 @@
 <tr><td><code>E_NONAME</code></td><td>a row without a name</td></tr>
 <tr><td><code>E_NO_VALUE</code></td><td>a name the claim reads as a number has no value — give it a number, an interval, or ? if it is what the question asks for</td></tr>
 <tr><td><code>E_NUMBER_AS_STATEMENT</code></td><td>a name with a value is a number, and it stands where a statement goes — compare it (x &gt; 0); a square is x*x, since ^ is XOR</td></tr>
-<tr><td><code>E_OPEN_INTERVAL</code></td><td>an open bound like (0,10) — put the strictness in the claim instead</td></tr>
 <tr><td><code>E_RESERVED</code></td><td>a constant, connective or function of the language used as a row name — it silently changes the reading</td></tr>
 <tr><td><code>E_SCALE</code></td><td>a scale that is not empty/int/decimalK/fracM, or out of bounds</td></tr>
 <tr><td><code>E_SETS</code></td><td>the sets cannot be read, or are over the public limits, or a row has a membership cell&#x27;s name</td></tr>
 <tr><td><code>E_STATUS</code></td><td>a status outside the four</td></tr>
-<tr><td><code>E_TOOBIG</code></td><td>more than 10 atoms NAMED MORE THAN ONCE in the formulas, or more than 64 atoms in all. The exact guarantee branches only on atoms that repeat; an atom named once costs almost nothing (40 read-once atoms: under 0.01 s; 30 repeated atoms in a pigeonhole witness: 0.66 s — measured 2026-09-29). Rows are not capped. Split the question, not the table</td></tr>
+<tr><td><code>E_TOOBIG</code></td><td>more than 10 atoms named more than once MEET AT ONE PLACE in the formula (where two of its branches both mention them), or more than 64 atoms in all. The exact guarantee branches only there: 100 conjuncts (x -&gt; x) share nothing and pass, &quot;xor of 11 &lt;-&gt; xor of 11&quot; meets at its root and does not (measured 2026-11-30). An atom named once costs almost nothing. Rows are not capped. Split the question, not the table</td></tr>
 <tr><td><code>E_TOOLONG</code></td><td>a formula longer than 2000 characters — the readers cost the square of the length (4.6 s at 39 KB, 0.21 s at 4 KB, measured 2026-09-24); split the question</td></tr>
 <tr><td><code>E_TOOMANYEVENTS</code></td><td>more than 6 expiry events in one document — the epoch floor reads the claim on both sides of each (800 events cost 76.7 s, measured 2026-09-27); split the question</td></tr>
 <tr><td><code>E_TYPE_EQ</code></td><td>a statement set equal to a number with `=` — no reading makes a truth value equal to a number</td></tr>
@@ -682,6 +682,7 @@
 <tr><td><code>E_EMPTY</code></td><td>the table has no rows</td></tr>
 <tr><td><code>E_EXPIRY_NO_GROUND</code></td><td>a clock on a row that has no earned ground to lose</td></tr>
 <tr><td><code>E_FORMULA</code></td><td>the defining formula does not parse</td></tr>
+<tr><td><code>E_FORM_TYPE</code></td><td>a value of the wrong kind where the table is read: `rows` that is not a list of rows, or a truth value (true) in a cell that holds text. A number in a cell is read as text written without quotes; null and false are an empty cell; true is neither — write the cell as text, in quotes</td></tr>
 <tr><td><code>E_GROUND_SPACES</code></td><td>a ground with a space in it — a ground is one word, because it names a document</td></tr>
 <tr><td><code>E_INDEPENDENT</code></td><td>independence groups that are not a list of lists of row names, a statement in two groups, or text that is neither true nor groups</td></tr>
 <tr><td><code>E_KIND</code></td><td>a kind of ground outside the list</td></tr>
@@ -690,12 +691,11 @@
 <tr><td><code>E_NONAME</code></td><td>a row without a name</td></tr>
 <tr><td><code>E_NO_VALUE</code></td><td>a name the claim reads as a number has no value — give it a number, an interval, or ? if it is what the question asks for</td></tr>
 <tr><td><code>E_NUMBER_AS_STATEMENT</code></td><td>a name with a value is a number, and it stands where a statement goes — compare it (x &gt; 0); a square is x*x, since ^ is XOR</td></tr>
-<tr><td><code>E_OPEN_INTERVAL</code></td><td>an open bound like (0,10) — put the strictness in the claim instead</td></tr>
 <tr><td><code>E_RESERVED</code></td><td>a constant, connective or function of the language used as a row name — it silently changes the reading</td></tr>
 <tr><td><code>E_SCALE</code></td><td>a scale that is not empty/int/decimalK/fracM, or out of bounds</td></tr>
 <tr><td><code>E_SETS</code></td><td>the sets cannot be read, or are over the public limits, or a row has a membership cell&#x27;s name</td></tr>
 <tr><td><code>E_STATUS</code></td><td>a status outside the four</td></tr>
-<tr><td><code>E_TOOBIG</code></td><td>more than 10 atoms NAMED MORE THAN ONCE in the formulas, or more than 64 atoms in all. The exact guarantee branches only on atoms that repeat; an atom named once costs almost nothing (40 read-once atoms: under 0.01 s; 30 repeated atoms in a pigeonhole witness: 0.66 s — measured 2026-09-29). Rows are not capped. Split the question, not the table</td></tr>
+<tr><td><code>E_TOOBIG</code></td><td>more than 10 atoms named more than once MEET AT ONE PLACE in the formula (where two of its branches both mention them), or more than 64 atoms in all. The exact guarantee branches only there: 100 conjuncts (x -&gt; x) share nothing and pass, &quot;xor of 11 &lt;-&gt; xor of 11&quot; meets at its root and does not (measured 2026-11-30). An atom named once costs almost nothing. Rows are not capped. Split the question, not the table</td></tr>
 <tr><td><code>E_TOOLONG</code></td><td>a formula longer than 2000 characters — the readers cost the square of the length (4.6 s at 39 KB, 0.21 s at 4 KB, measured 2026-09-24); split the question</td></tr>
 <tr><td><code>E_TOOMANYEVENTS</code></td><td>more than 6 expiry events in one document — the epoch floor reads the claim on both sides of each (800 events cost 76.7 s, measured 2026-09-27); split the question</td></tr>
 <tr><td><code>E_TYPE_EQ</code></td><td>a statement set equal to a number with `=` — no reading makes a truth value equal to a number</td></tr>
@@ -799,6 +799,7 @@
 <tr><td><code>E_EMPTY</code></td><td>the table has no rows</td></tr>
 <tr><td><code>E_EXPIRY_NO_GROUND</code></td><td>a clock on a row that has no earned ground to lose</td></tr>
 <tr><td><code>E_FORMULA</code></td><td>the defining formula does not parse</td></tr>
+<tr><td><code>E_FORM_TYPE</code></td><td>a value of the wrong kind where the table is read: `rows` that is not a list of rows, or a truth value (true) in a cell that holds text. A number in a cell is read as text written without quotes; null and false are an empty cell; true is neither — write the cell as text, in quotes</td></tr>
 <tr><td><code>E_GROUND_SPACES</code></td><td>a ground with a space in it — a ground is one word, because it names a document</td></tr>
 <tr><td><code>E_INDEPENDENT</code></td><td>independence groups that are not a list of lists of row names, a statement in two groups, or text that is neither true nor groups</td></tr>
 <tr><td><code>E_KIND</code></td><td>a kind of ground outside the list</td></tr>
@@ -807,12 +808,11 @@
 <tr><td><code>E_NONAME</code></td><td>a row without a name</td></tr>
 <tr><td><code>E_NO_VALUE</code></td><td>a name the claim reads as a number has no value — give it a number, an interval, or ? if it is what the question asks for</td></tr>
 <tr><td><code>E_NUMBER_AS_STATEMENT</code></td><td>a name with a value is a number, and it stands where a statement goes — compare it (x &gt; 0); a square is x*x, since ^ is XOR</td></tr>
-<tr><td><code>E_OPEN_INTERVAL</code></td><td>an open bound like (0,10) — put the strictness in the claim instead</td></tr>
 <tr><td><code>E_RESERVED</code></td><td>a constant, connective or function of the language used as a row name — it silently changes the reading</td></tr>
 <tr><td><code>E_SCALE</code></td><td>a scale that is not empty/int/decimalK/fracM, or out of bounds</td></tr>
 <tr><td><code>E_SETS</code></td><td>the sets cannot be read, or are over the public limits, or a row has a membership cell&#x27;s name</td></tr>
 <tr><td><code>E_STATUS</code></td><td>a status outside the four</td></tr>
-<tr><td><code>E_TOOBIG</code></td><td>more than 10 atoms NAMED MORE THAN ONCE in the formulas, or more than 64 atoms in all. The exact guarantee branches only on atoms that repeat; an atom named once costs almost nothing (40 read-once atoms: under 0.01 s; 30 repeated atoms in a pigeonhole witness: 0.66 s — measured 2026-09-29). Rows are not capped. Split the question, not the table</td></tr>
+<tr><td><code>E_TOOBIG</code></td><td>more than 10 atoms named more than once MEET AT ONE PLACE in the formula (where two of its branches both mention them), or more than 64 atoms in all. The exact guarantee branches only there: 100 conjuncts (x -&gt; x) share nothing and pass, &quot;xor of 11 &lt;-&gt; xor of 11&quot; meets at its root and does not (measured 2026-11-30). An atom named once costs almost nothing. Rows are not capped. Split the question, not the table</td></tr>
 <tr><td><code>E_TOOLONG</code></td><td>a formula longer than 2000 characters — the readers cost the square of the length (4.6 s at 39 KB, 0.21 s at 4 KB, measured 2026-09-24); split the question</td></tr>
 <tr><td><code>E_TOOMANYEVENTS</code></td><td>more than 6 expiry events in one document — the epoch floor reads the claim on both sides of each (800 events cost 76.7 s, measured 2026-09-27); split the question</td></tr>
 <tr><td><code>E_TYPE_EQ</code></td><td>a statement set equal to a number with `=` — no reading makes a truth value equal to a number</td></tr>

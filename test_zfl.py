@@ -1346,7 +1346,9 @@ def sec11b_the_cap_counts_repeated_atoms():
     # a read-once formula of 40 atoms is judged, not refused (refused before today)
     twice = [f"b{i}" for i in range(11)]
     rep = " & ".join(f"({x} | ~{x})" for x in twice)
-    assert "E_TOOBIG" in codes({"claim": rep, "rows": rows(twice)})          # 11 repeated
+    assert "E_TOOBIG" not in codes({"claim": rep, "rows": rows(twice)})      # 11 repeated, meeting nowhere (2026-11-30: the form)
+    assert "E_TOOBIG" in codes({"claim": "(" + " ^ ".join(twice) + ") <-> (" + " ^ ".join(reversed(twice)) + ")",
+                                "rows": rows(twice)})                       # 11 repeated, meeting at the root
     assert "E_TOOBIG" not in codes({"claim": " & ".join(f"({x} | ~{x})" for x in twice[:10]),
                                     "rows": rows(twice[:10])})              # 10 repeated
     # repeated ACROSS formulas counts too: once in the claim, once in a defined row
