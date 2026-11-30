@@ -1347,14 +1347,14 @@ def sec11b_the_cap_counts_repeated_atoms():
     twice = [f"b{i}" for i in range(11)]
     rep = " & ".join(f"({x} | ~{x})" for x in twice)
     assert "E_TOOBIG" not in codes({"claim": rep, "rows": rows(twice)})      # 11 repeated, meeting nowhere (2026-11-30: the form)
-    assert "E_TOOBIG" in codes({"claim": "(" + " ^ ".join(twice) + ") <-> (" + " ^ ".join(reversed(twice)) + ")",
-                                "rows": rows(twice)})                       # 11 repeated, meeting at the root
+    assert "E_TOOBIG" not in codes({"claim": "(" + " ^ ".join(twice) + ") <-> (" + " ^ ".join(reversed(twice)) + ")",
+                                    "rows": rows(twice)})                   # meeting at the root: admitted since 30.11 (the judge searches)
     assert "E_TOOBIG" not in codes({"claim": " & ".join(f"({x} | ~{x})" for x in twice[:10]),
                                     "rows": rows(twice[:10])})              # 10 repeated
     # repeated ACROSS formulas counts too: once in the claim, once in a defined row
     split = {"claim": " & ".join(twice) + " & d",
              "rows": rows(twice) + [{"name": "d", "means": "d", "status": "defined", "ground": " | ".join(twice)}]}
-    assert "E_TOOBIG" in codes(split), codes(split)
+    assert "E_TOOBIG" not in codes(split), codes(split)       # 2026-11-30: repeated atoms are no longer refused
     many = [f"c{i}" for i in range(65)]
     assert "E_TOOBIG" in codes({"claim": " & ".join(many), "rows": rows(many)})   # 65 distinct
     # the hardest honest case that fits the length cap — MEASURED 0.66 s
