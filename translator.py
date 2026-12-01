@@ -265,7 +265,7 @@ def vocabulary(lang):
         "ru": {"EARNED": "заработано", "REFUTED": "опровергнуто",
                "EARNED IF STABLE": "заработано при стабильности",
                "REFUTED IF STABLE": "опровергнуто при стабильности",
-               "OPEN": "открыто", "ON CREDIT": "в кредит", "E": "E — "
+               "OPEN": "открыто", "ON CREDIT": "в кредит", "UNSEARCHED": "поиск не досмотрел", "E": "E — "
                "нечего читать", "PARADOX": "парадокс",
                "UNDERDETERMINED": "недоопределено (нужна оговорка)",
                "INTRINSIC": "вынужденно", "warranty": "гарантия",
