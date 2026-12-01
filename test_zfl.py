@@ -391,12 +391,12 @@ def sec13_naive_sets_are_in_the_language():
     deep = ["in", "x", "x"]
     for v in "abcdef":
         deep = ["all", v, ["or", ["in", v, "x"], deep]]
-    t0 = time.time()
+    t0 = time.process_time()
     for bad in ({"T": {"list": []}}, {"A": {"abs": ["in", "x", "ghost"]}}, "{not json",
                 {f"s{i}": {"abs": deep} for i in range(8)}, {"abs": {"list": []}}):
         r = zfl.run({"rows": [], "sets": bad, "claim": "p"})
         assert not r["ok"] and "E_SETS" in [i["code"] for i in r["issues"]], (bad, r["issues"])
-    assert time.time() - t0 < 2
+    assert time.process_time() - t0 < 2
     r = zfl.run({"rows": [{"name": "A_in_A", "means": "m", "status": "unverified"}],
                  "sets": {"A": {"list": []}}, "claim": "A_in_A"})
     assert not r["ok"] and "E_SETS" in [i["code"] for i in r["issues"]]
@@ -1255,15 +1255,15 @@ def sec11_a_public_service_cannot_be_made_to_raise_or_to_stall():
     codes = [(i["code"], i["where"]) for i in zfl.run({"rows": long_ground})["issues"]]
     assert ("E_TOOLONG", "row 1") in codes, codes
     near = "*".join(["a"] * 995) + " > b"             # just under the cap (2000 since 2026-09-27)
-    t0 = time.time()
+    t0 = time.process_time()
     r = zfl.run({"claim": near, "rows": rows})
-    assert "E_TOOLONG" not in [i["code"] for i in r.get("issues", [])] and time.time() - t0 < 2.0, r
+    assert "E_TOOLONG" not in [i["code"] for i in r.get("issues", [])] and time.process_time() - t0 < 2.0, r
     # the same claim with `a` left WITHOUT a value: the value check parses the
     # claim once more before refusing it. MEASURED 2026-09-24: the refusal
     # went from 0.25 s to 0.50 s under load 16; a valid claim pays nothing.
-    t0 = time.time()
+    t0 = time.process_time()
     r = zfl.run({"claim": near, "rows": [dict(rows[0], value=""), rows[1]]})
-    assert r["ok"] is False and time.time() - t0 < 2.0, (time.time() - t0, r["issues"])
+    assert r["ok"] is False and time.process_time() - t0 < 2.0, (time.process_time() - t0, r["issues"])
     print("   a value past float range is an issue, not a traceback; a formula")
     print("   over 2000 characters is refused by name; one under it reads fast.")
 
@@ -1325,9 +1325,11 @@ def sec12_a_bound_over_the_whole_box_by_certificate():
     worst = 0.0
     for k in (29, 32, 60, 200):
         x = "*".join(f"({names[i % 4]}-{1 + (i % 97) / 100:.2f})" for i in range(k))[:1990]
-        t = time.time()
+        t = time.process_time()
         zfl.run({"rows": rows3, "claim": "", "bounds": [{"bound": x + " <= 1/1000000"}] * 4})
-        worst = max(worst, time.time() - t)
+        worst = max(worst, time.process_time() - t)
+    # CPU time, not wall time (2026-12-02): run_all runs 30 stands at once, and under that load this loop's wall time
+    # went from 1.78 s alone to 12.2 s; what a public worker pays is the CPU, and that is what is bounded here
     assert worst < 3, worst
     print(f"   a public service: the worst probed document (products up to 200 factors, 4 certificates "
           f"asked, {zfl.MAX_CERTIFICATES} read) took {worst:.2f} s")
@@ -1727,9 +1729,9 @@ def sec11c_the_kernel_trees_caps():
     codes = [(i["code"], i["where"]) for i in zfl.run({"rows": long_ground})["issues"]]
     assert ("E_TOOLONG", "row 1") in codes, codes
     near = "*".join(["a"] * 995) + " > b"             # just under the cap (2000 since 2026-09-27)
-    t0 = time.time()
+    t0 = time.process_time()
     r = zfl.run({"claim": near, "rows": rows})
-    assert "E_TOOLONG" not in [i["code"] for i in r.get("issues", [])] and time.time() - t0 < 2.0, r
+    assert "E_TOOLONG" not in [i["code"] for i in r.get("issues", [])] and time.process_time() - t0 < 2.0, r
     print("   a value past float range is an issue, not a traceback; a formula")
     print("   over 2000 characters is refused by name; one under it reads fast.")
 
