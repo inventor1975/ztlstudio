@@ -1804,7 +1804,7 @@ if __name__ == "__main__":
     sec29_a_wrong_type_at_the_door_is_refused_not_raised()
     sec30_the_reverse_pass_cannot_stall()
     print("=" * 72)
-    print("ZFL2 GREEN — one table, the genre computed rather than declared,")
+    print("ZFL FOUNDATION GREEN (ZFL2 GREEN) — one table, the genre computed rather than declared,")
     print("errors addressed to the cell the eye is on, and the numeric floor,")
     print("the passport office and the ledger all reachable without choosing")
     print("a tab or learning a syntax. The form and the reference page are")
