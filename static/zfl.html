@@ -20,7 +20,7 @@
 <h2>the columns of a row</h2><table><tr><th>column</th><th>what it is</th><th>required</th><th>options / examples</th></tr>
 <tr><td><b>name</b></td><td>what we call it; formulas use this</td><td>always</td><td>line · budget · L</td></tr>
 <tr><td><b>means</b></td><td>what it MEANS for this to be true</td><td>no</td><td>the invoice line · this sentence is false</td></tr>
-<tr><td><b>status</b></td><td>where it stands with us</td><td>always</td><td>verified · refuted · not verified · defined</td></tr>
+<tr><td><b>status</b></td><td>where it stands with us</td><td>always</td><td>verified · refuted · dirty · defined</td></tr>
 <tr><td><b>ground</b></td><td>what backs it, or the formula defining it</td><td>in context</td><td>inv-17 · ~Tr(L)</td></tr>
 <tr class="adv"><td><b>dimension</b></td><td>does this SUPPORT the claim or PERMIT it</td><td>no</td><td>evidence (supports) · authority (permits)</td></tr>
 <tr><td><b>kind of ground</b></td><td>a document unless you say otherwise</td><td>no</td><td>document · act (nothing to withdraw) · certificate (expires) · another row · search that found nothing (proves no &#x27;none&#x27;)</td></tr>
@@ -31,6 +31,7 @@
 <tr class="adv"><td><b>separate measurements</b></td><td>each occurrence is its own act of measuring</td><td>no</td><td></td></tr>
 <tr class="adv"><td><b>a convention</b></td><td>no value to find until one is declared (a measure nobody named, a unit, a summation method)</td><td>no</td><td></td></tr>
 <tr class="adv"><td><b>degree</b></td><td>the probability that this statement is true: 0.3, or an interval [0.2, 0.4] when it is only known within bounds; verified = measured, unverified = told</td><td>no</td><td>0.3 · [0.2, 0.4] · 1/3</td></tr>
+<tr class="adv"><td><b>cost of checking</b></td><td>what it costs to check this statement: a number in one unit of your own (hours, money) — 3, 0.5, 1/2. With a cost on every unverified statement the report adds the cheapest order of checks</td><td>no</td><td>3 · 0.5 · 1/2</td></tr>
 </table>
 <h2>the document itself</h2><table><tr><th>column</th><th>what it is</th><th>required</th><th>options / examples</th></tr>
 <tr><td><b>admissible grounds</b></td><td>the grounds this document accepts, comma-separated. A row earning on a ground outside the list falls to unverified rather than to false. A tier may be given — &#x27;master:story, perebor:act&#x27;: story means &#x27;so it was said&#x27;, and what earns on it is marked. Empty: the gate says nothing</td><td>no</td><td>registry_extract:place, testimony:story · перебор:act, промер:act, мастер:story</td></tr>
@@ -87,6 +88,7 @@
 <h2>error codes</h2><table>
 <tr><td><code>E_BADNAME</code></td><td>a name a formula could not use</td></tr>
 <tr><td><code>E_BOUNDVAR</code></td><td>the variable of an integral is also a row — inside integral(f, x, a, b) the x runs over [a, b]; give it a letter of its own</td></tr>
+<tr><td><code>E_CHECK_COST</code></td><td>a cost of checking that is not a non-negative number, or on a defined row</td></tr>
 <tr><td><code>E_CLAIM</code></td><td>the claim does not parse</td></tr>
 <tr><td><code>E_COMPARE_ROW</code></td><td>a comparison row that leads back to itself, or a statement definition leaning on a comparison row</td></tr>
 <tr><td><code>E_CONVENTION</code></td><td>a convention also marked as separate measurements, or on a row with no value</td></tr>
@@ -122,6 +124,7 @@
 <tr><td><code>W_EPOCH_NUMERIC</code></td><td>a clock beside a claim that compares numbers: the time layer reads statements only, so the claim is not read across the clock</td></tr>
 <tr><td><code>W_IMPLICIT</code></td><td>one unknown with its search region and real parameters, judged by the implicit judge (every reading checked exactly): for every parameter value in the box, exactly one solution in the region within the interval given; or, when existence or uniqueness is not shown, only that every solution lies in it</td></tr>
 <tr><td><code>W_NO_GLOSS</code></td><td>no gloss, so nobody can check the name means what it seems to</td></tr>
+<tr><td><code>W_QZ_FIELD</code></td><td>a row names a quantum question (observable / subspace): the kernel judges it by its status alone; the lattice reading is the QZ judge&#x27;s</td></tr>
 <tr><td><code>W_REGION_FILTERED</code></td><td>one unknown with a search region (? in [a, b]) and an EXACT answer over all the reals: only its values in the region are kept; none — the claim is refuted in the region</td></tr>
 <tr><td><code>W_REGION_UNUSED</code></td><td>a search region (? in [a, b]) is read where the exact solver proved nothing — as many equations as ? values, every unknown with its region; here it was not used — or it was searched but not exhausted and no solution was certified in it (curves that only touch, or a whole curve of solutions: nothing is claimed)</td></tr>
 <tr><td><code>W_SEARCH_NOT_PROOF</code></td><td>a verified row whose ground is a search that found nothing: it proves no &#x27;none&#x27; and no &#x27;for all&#x27;, so the row is read as not verified — prove it, or ground the bound the search covered</td></tr>
@@ -129,6 +132,7 @@
 <tr><td><code>W_SYSTEM_ALL</code></td><td>every unknown (of the system, or the one unknown) carried a search region (? in [a, b]) and the region was exhausted: the answer lists ALL the solutions there, each the only one in its cube (none: the claim is refuted in the region); a cube may reach out of the region</td></tr>
 <tr><td><code>W_SYSTEM_LOCAL</code></td><td>several `?` values and a claim of as many equations were read as a SYSTEM and solved: each unknown&#x27;s interval is a cube holding a solution, the only one there (Krawczyk&#x27;s test, checked exactly); solutions outside the cube are not excluded — a system may have more than one</td></tr>
 <tr><td><code>W_UNIT_NO_VALUE</code></td><td>a unit with no value</td></tr>
+<tr><td><code>W_UNREAD_FIELD</code></td><td>a field of the document that the kernel does not read (another reader&#x27;s, like the QZ judge&#x27;s `functional`, or a misspelt name): said, not dropped in silence; the verdict does not depend on it</td></tr>
 </table>
 <h2>What comes back</h2><p>One table in, one report out: the judge&#x27;s disposition of the claim, the grade of its warranty, and a section for every instrument the table called. A section that is not there was not called; one that is there says what that instrument found.</p>
 <h3>The disposition</h3><table>
@@ -165,6 +169,7 @@
 <tr><td><code>judge.search_not_proof</code></td><td>rows marked verified on a search that found nothing: read as unverified, since a search proves no &#x27;none&#x27;</td></tr>
 <tr><td><code>judge.chance</code></td><td>rows with a degree between 0 and 1: chance, which no document settles</td></tr>
 <tr><td><code>what_to_check</code></td><td>the smallest sets of checks after which the claim is EARNED, REFUTED, or settled either way (SETTLED)</td></tr>
+<tr><td><code>check_plan</code></td><td>the cheapest order of checks, each next one chosen by the last answer (given a cost of checking on every unverified input; the optimum is a theorem, lean/ZPlan.lean)</td></tr>
 <tr><td><code>passport</code></td><td>the defined rows that the grounding does not settle, by component, with their kind</td></tr>
 <tr><td><code>passport_rows</code></td><td>every defined row: what it holds and how it came out</td></tr>
 <tr><td><code>numeric</code></td><td>the claim read on the numeric floor: values and intervals with units, a disposition, its grade, and the next check</td></tr>
@@ -174,6 +179,7 @@
 <tr><td><code>numeric.comparisons</code></td><td>which comparison each internal atom nc1, nc2, … stands for</td></tr>
 <tr><td><code>numeric.polarity</code></td><td>toward T / toward F: which way the verdict leans while it rides bounds that are unearned and load-bearing (so it is held at ON CREDIT, in either direction)</td></tr>
 <tr><td><code>numeric.missing</code></td><td>for a question the table does not determine: the facts that would settle it</td></tr>
+<tr><td><code>numeric.roots_left</code></td><td>roots of an asked quantity that are not lost, only waiting on an unverified row, and what they turn on</td></tr>
 <tr><td><code>numeric.implicit</code></td><td>one unknown defined implicitly: whether a solution exists and is unique in the region, and how that was shown</td></tr>
 <tr><td><code>numeric.system</code></td><td>several unknowns solved as a system: how many solutions, whether the list is complete, and their certificates</td></tr>
 <tr><td><code>bounds</code></td><td>a bound over the whole box, checked by the kernel: CHECKED, FAILS (with a point), NOT FOUND or REFUSED (with the reason)</td></tr>
@@ -192,7 +198,7 @@
 <h2>колонки строки</h2><table><tr><th>колонка</th><th>что это</th><th>обязательна</th><th>варианты / примеры</th></tr>
 <tr><td><b>имя</b></td><td>как называем; им же пользуемся в формулах</td><td>всегда</td><td>line · budget · L</td></tr>
 <tr><td><b>значит</b></td><td>что означает истинность этого имени</td><td>нет</td><td>the invoice line · this sentence is false</td></tr>
-<tr><td><b>статус</b></td><td>откуда оно у нас</td><td>всегда</td><td>проверено · опровергнуто · не проверено · определено</td></tr>
+<tr><td><b>статус</b></td><td>откуда оно у нас</td><td>всегда</td><td>проверено · опровергнуто · грязное · определено</td></tr>
 <tr><td><b>основание</b></td><td>чем подтверждено или как определено</td><td>по условию</td><td>inv-17 · ~Tr(L)</td></tr>
 <tr class="adv"><td><b>измерение</b></td><td>оно ПОДПИРАЕТ утверждение или РАЗРЕШАЕТ его</td><td>нет</td><td>опора (подпирает) · разрешение (даёт право)</td></tr>
 <tr><td><b>вид основания</b></td><td>документ, если не сказано иное</td><td>нет</td><td>документ · акт (отзывать нечего) · сертификат (истекает) · другая строка · поиск, ничего не нашедший (не доказывает «нет»)</td></tr>
@@ -203,6 +209,7 @@
 <tr class="adv"><td><b>отдельные измерения</b></td><td>каждое вхождение — свой акт измерения</td><td>нет</td><td></td></tr>
 <tr class="adv"><td><b>договорённость</b></td><td>значения нет, пока его не договорили (неназванная мера, единица, метод суммирования)</td><td>нет</td><td></td></tr>
 <tr class="adv"><td><b>степень</b></td><td>вероятность, что это утверждение истинно: 0.3 или интервал [0.2, 0.4], если известна лишь в пределах; проверено — измерена, не проверено — сообщена</td><td>нет</td><td>0.3 · [0.2, 0.4] · 1/3</td></tr>
+<tr class="adv"><td><b>цена проверки</b></td><td>сколько стоит проверить это утверждение: число в одной вашей единице (часы, деньги) — 3, 0.5, 1/2. Когда цена стоит на каждом непроверенном утверждении, отчёт добавляет самый дешёвый порядок проверок</td><td>нет</td><td>3 · 0.5 · 1/2</td></tr>
 </table>
 <h2>сам документ</h2><table><tr><th>колонка</th><th>что это</th><th>обязательна</th><th>варианты / примеры</th></tr>
 <tr><td><b>допустимые основания</b></td><td>основания, которые этот документ признаёт, через запятую. Строка, заработавшая на основании вне списка, падает в непроверенное, а не в ложь. Можно указать ярус — «master:story, perebor:act»: story значит «так сказано», и заработавшее на нём будет помечено. Пусто — ворота молчат</td><td>нет</td><td>registry_extract:place, testimony:story · перебор:act, промер:act, мастер:story</td></tr>
@@ -259,6 +266,7 @@
 <h2>коды ошибок</h2><table>
 <tr><td><code>E_BADNAME</code></td><td>имя, непригодное для формулы</td></tr>
 <tr><td><code>E_BOUNDVAR</code></td><td>переменная интеграла совпала с именем строки — внутри integral(f, x, a, b) x пробегает [a, b]; дайте ей свою букву</td></tr>
+<tr><td><code>E_CHECK_COST</code></td><td>цена проверки — не неотрицательное число, либо стоит на определённой строке</td></tr>
 <tr><td><code>E_CLAIM</code></td><td>утверждение не разбирается</td></tr>
 <tr><td><code>E_COMPARE_ROW</code></td><td>строка-сравнение, ведущая сама к себе, или определение-высказывание, опирающееся на строку-сравнение</td></tr>
 <tr><td><code>E_CONVENTION</code></td><td>договорённость, помеченная ещё и как отдельные измерения, или на строке без значения</td></tr>
@@ -294,6 +302,7 @@
 <tr><td><code>W_EPOCH_NUMERIC</code></td><td>часы рядом с утверждением, сравнивающим числа: слой времени читает только высказывания, поэтому утверждение через срок не прочитано</td></tr>
 <tr><td><code>W_IMPLICIT</code></td><td>одна неизвестная с областью поиска и вещественными параметрами, судья неявных законов (каждое чтение проверено точно): при каждом значении параметров из коробки ровно одно решение в области внутри данного отрезка; или, если существование либо единственность не показаны, только что все решения лежат в нём</td></tr>
 <tr><td><code>W_NO_GLOSS</code></td><td>нет пояснения — некому проверить, то ли значит имя</td></tr>
+<tr><td><code>W_QZ_FIELD</code></td><td>строка называет квантовый вопрос (observable / subspace): ядро судит её только по статусу; чтение в решётке — у судьи QZ</td></tr>
 <tr><td><code>W_REGION_FILTERED</code></td><td>одна неизвестная с областью поиска (? in [a, b]) и ТОЧНЫЙ ответ на всей прямой: оставлены только его значения в области; ни одного — утверждение опровергнуто в области</td></tr>
 <tr><td><code>W_REGION_UNUSED</code></td><td>область поиска (? in [a, b]) читается там, где точный решатель ничего не доказал, — столько же уравнений, сколько величин ?, у каждой своя область; здесь она не использована — или обыскана, но не исчерпана, и решения в ней не заверено (кривые лишь касаются или решений целая кривая: ничего не утверждается)</td></tr>
 <tr><td><code>W_SEARCH_NOT_PROOF</code></td><td>проверенная строка на поиске, ничего не нашедшем: он не доказывает ни «нет», ни «для всех», строка читается как непроверенная — докажите или обоснуйте границу, которую поиск покрыл</td></tr>
@@ -301,6 +310,7 @@
 <tr><td><code>W_SYSTEM_ALL</code></td><td>у каждой неизвестной (системы или единственной) была область поиска (? in [a, b]), и область исчерпана: ответ перечисляет ВСЕ решения в ней, каждое единственное в своём кубе (ни одного — утверждение опровергнуто в области); куб может выходить за область</td></tr>
 <tr><td><code>W_SYSTEM_LOCAL</code></td><td>несколько величин `?` и утверждение из стольких же уравнений прочитаны как СИСТЕМА и решены: интервалы неизвестных — куб, в котором есть решение, и оно там единственное (тест Кравчика, проверен точно); решения вне куба не исключены — у системы их может быть несколько</td></tr>
 <tr><td><code>W_UNIT_NO_VALUE</code></td><td>единица без величины</td></tr>
+<tr><td><code>W_UNREAD_FIELD</code></td><td>поле документа, которое ядро не читает (чужое, как `functional` судьи QZ, или имя с опечаткой): сказано, а не молча отброшено; вердикт от него не зависит</td></tr>
 </table>
 <h2>Что приходит в ответ</h2><p>Таблица на входе, один отчёт на выходе: диспозиция утверждения от судьи, ступень его гарантии и раздел от каждого прибора, которого таблица позвала. Раздела нет — прибор не звали; раздел есть — он говорит, что прибор нашёл.</p>
 <h3>Диспозиция</h3><table>
@@ -337,6 +347,7 @@
 <tr><td><code>judge.search_not_proof</code></td><td>строки, помеченные проверенными по поиску, который ничего не нашёл: читаются как непроверенные, ведь поиск не доказывает «нет»</td></tr>
 <tr><td><code>judge.chance</code></td><td>строки со степенью между 0 и 1: случай, который не решит никакой документ</td></tr>
 <tr><td><code>what_to_check</code></td><td>наименьшие наборы проверок, после которых утверждение EARNED, REFUTED или решено в любую сторону (SETTLED)</td></tr>
+<tr><td><code>check_plan</code></td><td>самый дешёвый порядок проверок, где следующая выбирается по ответу предыдущей (если у каждого непроверенного входа указана цена проверки; оптимальность — теорема, lean/ZPlan.lean)</td></tr>
 <tr><td><code>passport</code></td><td>определённые строки, которых обоснование не решает, по компонентам, с их видом</td></tr>
 <tr><td><code>passport_rows</code></td><td>каждая определённая строка: что она держит и чем кончилась</td></tr>
 <tr><td><code>numeric</code></td><td>утверждение на числовом этаже: значения и интервалы с единицами, диспозиция, её ступень и следующая проверка</td></tr>
@@ -346,6 +357,7 @@
 <tr><td><code>numeric.comparisons</code></td><td>какое сравнение стоит за каждым внутренним атомом nc1, nc2, …</td></tr>
 <tr><td><code>numeric.polarity</code></td><td>toward T / toward F: куда клонится вердикт, пока он едет на незаработанных и несущих границах (поэтому он держится на ON CREDIT, в любую сторону)</td></tr>
 <tr><td><code>numeric.missing</code></td><td>для вопроса, который таблица не определяет: факты, которые его решат</td></tr>
+<tr><td><code>numeric.roots_left</code></td><td>корни искомой величины, которые не потеряны, а ждут непроверенной строки, и от чего они зависят</td></tr>
 <tr><td><code>numeric.implicit</code></td><td>одна неизвестная, заданная неявно: существует ли решение и единственно ли оно в области, и как это показано</td></tr>
 <tr><td><code>numeric.system</code></td><td>несколько неизвестных, решённых как система: сколько решений, полон ли список и их сертификаты</td></tr>
 <tr><td><code>bounds</code></td><td>граница на весь бокс, проверенная ядром: CHECKED, FAILS (с точкой), NOT FOUND или REFUSED (с причиной)</td></tr>
@@ -364,7 +376,7 @@
 <h2>стовпці рядка</h2><table><tr><th>стовпець</th><th>що це</th><th>обов&#x27;язково</th><th>варіанти / приклади</th></tr>
 <tr><td><b>ім&#x27;я</b></td><td>як називаємо; ним же користуємось у формулах</td><td>завжди</td><td>line · budget · L</td></tr>
 <tr><td><b>означає</b></td><td>що означає істинність цього імені</td><td>ні</td><td>the invoice line · this sentence is false</td></tr>
-<tr><td><b>статус</b></td><td>звідки воно в нас</td><td>завжди</td><td>перевірено · спростовано · не перевірено · визначено</td></tr>
+<tr><td><b>статус</b></td><td>звідки воно в нас</td><td>завжди</td><td>перевірено · спростовано · брудне · визначено</td></tr>
 <tr><td><b>підстава</b></td><td>чим підтверджено або як визначено</td><td>за контекстом</td><td>inv-17 · ~Tr(L)</td></tr>
 <tr class="adv"><td><b>вимір</b></td><td>воно ПІДПИРАЄ твердження чи ДОЗВОЛЯЄ його</td><td>ні</td><td>опора (підпирає) · дозвіл (дає право)</td></tr>
 <tr><td><b>вид підстави</b></td><td>документ, якщо не сказано інакше</td><td>ні</td><td>документ · акт (відкликати нічого) · сертифікат (спливає) · інший рядок · пошук, що нічого не знайшов (не доводить «немає»)</td></tr>
@@ -375,6 +387,7 @@
 <tr class="adv"><td><b>окремі виміри</b></td><td>число з вибірки, а не одне вимірювання</td><td>ні</td><td></td></tr>
 <tr class="adv"><td><b>домовленість</b></td><td>значення немає, доки його не домовились (неназвана міра, одиниця)</td><td>ні</td><td></td></tr>
 <tr class="adv"><td><b>ступінь</b></td><td>ймовірність, що це твердження істинне: 0.3 або інтервал [0.2, 0.4]</td><td>ні</td><td>0.3 · [0.2, 0.4] · 1/3</td></tr>
+<tr class="adv"><td><b>ціна перевірки</b></td><td>скільки коштує перевірити це твердження: число в одній вашій одиниці (години, гроші) — 3, 0.5, 1/2</td><td>ні</td><td>3 · 0.5 · 1/2</td></tr>
 </table>
 <h2>сам документ</h2><table><tr><th>стовпець</th><th>що це</th><th>обов&#x27;язково</th><th>варіанти / приклади</th></tr>
 <tr><td><b>допустимі підстави</b></td><td>через кому; порожньо — ворота мовчать</td><td>ні</td><td>registry_extract:place, testimony:story · перебор:act, промер:act, мастер:story</td></tr>
@@ -431,6 +444,7 @@
 <h2>коди помилок</h2><table>
 <tr><td><code>E_BADNAME</code></td><td>a name a formula could not use</td></tr>
 <tr><td><code>E_BOUNDVAR</code></td><td>змінна інтеграла збіглася з назвою рядка — усередині integral(f, x, a, b) x пробігає [a, b]; дайте їй свою літеру</td></tr>
+<tr><td><code>E_CHECK_COST</code></td><td>a cost of checking that is not a non-negative number, or on a defined row</td></tr>
 <tr><td><code>E_CLAIM</code></td><td>the claim does not parse</td></tr>
 <tr><td><code>E_COMPARE_ROW</code></td><td>a comparison row that leads back to itself, or a statement definition leaning on a comparison row</td></tr>
 <tr><td><code>E_CONVENTION</code></td><td>a convention also marked as separate measurements, or on a row with no value</td></tr>
@@ -466,6 +480,7 @@
 <tr><td><code>W_EPOCH_NUMERIC</code></td><td>a clock beside a claim that compares numbers: the time layer reads statements only, so the claim is not read across the clock</td></tr>
 <tr><td><code>W_IMPLICIT</code></td><td>one unknown with its search region and real parameters, judged by the implicit judge (every reading checked exactly): for every parameter value in the box, exactly one solution in the region within the interval given; or, when existence or uniqueness is not shown, only that every solution lies in it</td></tr>
 <tr><td><code>W_NO_GLOSS</code></td><td>no gloss, so nobody can check the name means what it seems to</td></tr>
+<tr><td><code>W_QZ_FIELD</code></td><td>a row names a quantum question (observable / subspace): the kernel judges it by its status alone; the lattice reading is the QZ judge&#x27;s</td></tr>
 <tr><td><code>W_REGION_FILTERED</code></td><td>one unknown with a search region (? in [a, b]) and an EXACT answer over all the reals: only its values in the region are kept; none — the claim is refuted in the region</td></tr>
 <tr><td><code>W_REGION_UNUSED</code></td><td>a search region (? in [a, b]) is read where the exact solver proved nothing — as many equations as ? values, every unknown with its region; here it was not used — or it was searched but not exhausted and no solution was certified in it (curves that only touch, or a whole curve of solutions: nothing is claimed)</td></tr>
 <tr><td><code>W_SEARCH_NOT_PROOF</code></td><td>a verified row whose ground is a search that found nothing: it proves no &#x27;none&#x27; and no &#x27;for all&#x27;, so the row is read as not verified — prove it, or ground the bound the search covered</td></tr>
@@ -473,6 +488,7 @@
 <tr><td><code>W_SYSTEM_ALL</code></td><td>every unknown (of the system, or the one unknown) carried a search region (? in [a, b]) and the region was exhausted: the answer lists ALL the solutions there, each the only one in its cube (none: the claim is refuted in the region); a cube may reach out of the region</td></tr>
 <tr><td><code>W_SYSTEM_LOCAL</code></td><td>several `?` values and a claim of as many equations were read as a SYSTEM and solved: each unknown&#x27;s interval is a cube holding a solution, the only one there (Krawczyk&#x27;s test, checked exactly); solutions outside the cube are not excluded — a system may have more than one</td></tr>
 <tr><td><code>W_UNIT_NO_VALUE</code></td><td>a unit with no value</td></tr>
+<tr><td><code>W_UNREAD_FIELD</code></td><td>a field of the document that the kernel does not read (another reader&#x27;s, like the QZ judge&#x27;s `functional`, or a misspelt name): said, not dropped in silence; the verdict does not depend on it</td></tr>
 </table>
 <h2>What comes back</h2><p>One table in, one report out: the judge&#x27;s disposition of the claim, the grade of its warranty, and a section for every instrument the table called. A section that is not there was not called; one that is there says what that instrument found.</p>
 <h3>The disposition</h3><table>
@@ -509,6 +525,7 @@
 <tr><td><code>judge.search_not_proof</code></td><td>rows marked verified on a search that found nothing: read as unverified, since a search proves no &#x27;none&#x27;</td></tr>
 <tr><td><code>judge.chance</code></td><td>rows with a degree between 0 and 1: chance, which no document settles</td></tr>
 <tr><td><code>what_to_check</code></td><td>the smallest sets of checks after which the claim is EARNED, REFUTED, or settled either way (SETTLED)</td></tr>
+<tr><td><code>check_plan</code></td><td>the cheapest order of checks, each next one chosen by the last answer (given a cost of checking on every unverified input; the optimum is a theorem, lean/ZPlan.lean)</td></tr>
 <tr><td><code>passport</code></td><td>the defined rows that the grounding does not settle, by component, with their kind</td></tr>
 <tr><td><code>passport_rows</code></td><td>every defined row: what it holds and how it came out</td></tr>
 <tr><td><code>numeric</code></td><td>the claim read on the numeric floor: values and intervals with units, a disposition, its grade, and the next check</td></tr>
@@ -518,6 +535,7 @@
 <tr><td><code>numeric.comparisons</code></td><td>which comparison each internal atom nc1, nc2, … stands for</td></tr>
 <tr><td><code>numeric.polarity</code></td><td>toward T / toward F: which way the verdict leans while it rides bounds that are unearned and load-bearing (so it is held at ON CREDIT, in either direction)</td></tr>
 <tr><td><code>numeric.missing</code></td><td>for a question the table does not determine: the facts that would settle it</td></tr>
+<tr><td><code>numeric.roots_left</code></td><td>roots of an asked quantity that are not lost, only waiting on an unverified row, and what they turn on</td></tr>
 <tr><td><code>numeric.implicit</code></td><td>one unknown defined implicitly: whether a solution exists and is unique in the region, and how that was shown</td></tr>
 <tr><td><code>numeric.system</code></td><td>several unknowns solved as a system: how many solutions, whether the list is complete, and their certificates</td></tr>
 <tr><td><code>bounds</code></td><td>a bound over the whole box, checked by the kernel: CHECKED, FAILS (with a point), NOT FOUND or REFUSED (with the reason)</td></tr>
@@ -536,7 +554,7 @@
 <h2>עמודות של שורה</h2><table><tr><th>עמודה</th><th>מה זה</th><th>חובה</th><th>אפשרויות / דוגמאות</th></tr>
 <tr><td><b>שם</b></td><td>איך קוראים לו; באותו שם משתמשים בנוסחאות</td><td>תמיד</td><td>line · budget · L</td></tr>
 <tr><td><b>פירושו</b></td><td>מה זה אומר שהשם הזה אמיתי</td><td>לא</td><td>the invoice line · this sentence is false</td></tr>
-<tr><td><b>מעמד</b></td><td>מאיפה זה הגיע אלינו</td><td>תמיד</td><td>מאומת · הופרך · לא אומת · מוגדר</td></tr>
+<tr><td><b>מעמד</b></td><td>מאיפה זה הגיע אלינו</td><td>תמיד</td><td>מאומת · הופרך · מלוכלך · מוגדר</td></tr>
 <tr><td><b>אסמכתא</b></td><td>מה מאשש אותו, או הנוסחה שמגדירה אותו</td><td>לפי ההקשר</td><td>inv-17 · ~Tr(L)</td></tr>
 <tr class="adv"><td><b>ממד</b></td><td>האם זה תומך בטענה או מתיר אותה</td><td>לא</td><td>תמיכה (מבססת) · סמכות (מתירה)</td></tr>
 <tr><td><b>סוג האסמכתא</b></td><td>מסמך, אלא אם נאמר אחרת</td><td>לא</td><td>מסמך · מעשה (אין מה לבטל) · אישור (פג תוקף) · שורה אחרת · חיפוש שלא מצא דבר (אינו מוכיח „אין“)</td></tr>
@@ -547,6 +565,7 @@
 <tr class="adv"><td><b>מדידות נפרדות</b></td><td>מספר מתוך מדגם, לא מדידה אחת</td><td>לא</td><td></td></tr>
 <tr class="adv"><td><b>מוסכמה</b></td><td>אין ערך למצוא עד שקובעים אחד (מידה שלא נקבעה, יחידה)</td><td>לא</td><td></td></tr>
 <tr class="adv"><td><b>דרגה</b></td><td>ההסתברות שהטענה נכונה: 0.3, או מרווח [0.2, 0.4]</td><td>לא</td><td>0.3 · [0.2, 0.4] · 1/3</td></tr>
+<tr class="adv"><td><b>עלות בדיקה</b></td><td>כמה עולה לבדוק את הטענה: מספר ביחידה אחת משלכם (שעות, כסף) — 3, 0.5, 1/2</td><td>לא</td><td>3 · 0.5 · 1/2</td></tr>
 </table>
 <h2>המסמך עצמו</h2><table><tr><th>עמודה</th><th>מה זה</th><th>חובה</th><th>אפשרויות / דוגמאות</th></tr>
 <tr><td><b>אסמכתאות קבילות</b></td><td>מופרדות בפסיק; ריק — השער שותק</td><td>לא</td><td>registry_extract:place, testimony:story · перебор:act, промер:act, мастер:story</td></tr>
@@ -603,6 +622,7 @@
 <h2>קודי שגיאה</h2><table>
 <tr><td><code>E_BADNAME</code></td><td>a name a formula could not use</td></tr>
 <tr><td><code>E_BOUNDVAR</code></td><td>משתנה האינטגרל זהה לשם של שורה — בתוך integral(f, x, a, b) ה-x רץ על [a, b]; תנו לו אות משלו</td></tr>
+<tr><td><code>E_CHECK_COST</code></td><td>a cost of checking that is not a non-negative number, or on a defined row</td></tr>
 <tr><td><code>E_CLAIM</code></td><td>the claim does not parse</td></tr>
 <tr><td><code>E_COMPARE_ROW</code></td><td>a comparison row that leads back to itself, or a statement definition leaning on a comparison row</td></tr>
 <tr><td><code>E_CONVENTION</code></td><td>a convention also marked as separate measurements, or on a row with no value</td></tr>
@@ -638,6 +658,7 @@
 <tr><td><code>W_EPOCH_NUMERIC</code></td><td>a clock beside a claim that compares numbers: the time layer reads statements only, so the claim is not read across the clock</td></tr>
 <tr><td><code>W_IMPLICIT</code></td><td>one unknown with its search region and real parameters, judged by the implicit judge (every reading checked exactly): for every parameter value in the box, exactly one solution in the region within the interval given; or, when existence or uniqueness is not shown, only that every solution lies in it</td></tr>
 <tr><td><code>W_NO_GLOSS</code></td><td>no gloss, so nobody can check the name means what it seems to</td></tr>
+<tr><td><code>W_QZ_FIELD</code></td><td>a row names a quantum question (observable / subspace): the kernel judges it by its status alone; the lattice reading is the QZ judge&#x27;s</td></tr>
 <tr><td><code>W_REGION_FILTERED</code></td><td>one unknown with a search region (? in [a, b]) and an EXACT answer over all the reals: only its values in the region are kept; none — the claim is refuted in the region</td></tr>
 <tr><td><code>W_REGION_UNUSED</code></td><td>a search region (? in [a, b]) is read where the exact solver proved nothing — as many equations as ? values, every unknown with its region; here it was not used — or it was searched but not exhausted and no solution was certified in it (curves that only touch, or a whole curve of solutions: nothing is claimed)</td></tr>
 <tr><td><code>W_SEARCH_NOT_PROOF</code></td><td>a verified row whose ground is a search that found nothing: it proves no &#x27;none&#x27; and no &#x27;for all&#x27;, so the row is read as not verified — prove it, or ground the bound the search covered</td></tr>
@@ -645,6 +666,7 @@
 <tr><td><code>W_SYSTEM_ALL</code></td><td>every unknown (of the system, or the one unknown) carried a search region (? in [a, b]) and the region was exhausted: the answer lists ALL the solutions there, each the only one in its cube (none: the claim is refuted in the region); a cube may reach out of the region</td></tr>
 <tr><td><code>W_SYSTEM_LOCAL</code></td><td>several `?` values and a claim of as many equations were read as a SYSTEM and solved: each unknown&#x27;s interval is a cube holding a solution, the only one there (Krawczyk&#x27;s test, checked exactly); solutions outside the cube are not excluded — a system may have more than one</td></tr>
 <tr><td><code>W_UNIT_NO_VALUE</code></td><td>a unit with no value</td></tr>
+<tr><td><code>W_UNREAD_FIELD</code></td><td>a field of the document that the kernel does not read (another reader&#x27;s, like the QZ judge&#x27;s `functional`, or a misspelt name): said, not dropped in silence; the verdict does not depend on it</td></tr>
 </table>
 <h2>What comes back</h2><p>One table in, one report out: the judge&#x27;s disposition of the claim, the grade of its warranty, and a section for every instrument the table called. A section that is not there was not called; one that is there says what that instrument found.</p>
 <h3>The disposition</h3><table>
@@ -681,6 +703,7 @@
 <tr><td><code>judge.search_not_proof</code></td><td>rows marked verified on a search that found nothing: read as unverified, since a search proves no &#x27;none&#x27;</td></tr>
 <tr><td><code>judge.chance</code></td><td>rows with a degree between 0 and 1: chance, which no document settles</td></tr>
 <tr><td><code>what_to_check</code></td><td>the smallest sets of checks after which the claim is EARNED, REFUTED, or settled either way (SETTLED)</td></tr>
+<tr><td><code>check_plan</code></td><td>the cheapest order of checks, each next one chosen by the last answer (given a cost of checking on every unverified input; the optimum is a theorem, lean/ZPlan.lean)</td></tr>
 <tr><td><code>passport</code></td><td>the defined rows that the grounding does not settle, by component, with their kind</td></tr>
 <tr><td><code>passport_rows</code></td><td>every defined row: what it holds and how it came out</td></tr>
 <tr><td><code>numeric</code></td><td>the claim read on the numeric floor: values and intervals with units, a disposition, its grade, and the next check</td></tr>
@@ -690,6 +713,7 @@
 <tr><td><code>numeric.comparisons</code></td><td>which comparison each internal atom nc1, nc2, … stands for</td></tr>
 <tr><td><code>numeric.polarity</code></td><td>toward T / toward F: which way the verdict leans while it rides bounds that are unearned and load-bearing (so it is held at ON CREDIT, in either direction)</td></tr>
 <tr><td><code>numeric.missing</code></td><td>for a question the table does not determine: the facts that would settle it</td></tr>
+<tr><td><code>numeric.roots_left</code></td><td>roots of an asked quantity that are not lost, only waiting on an unverified row, and what they turn on</td></tr>
 <tr><td><code>numeric.implicit</code></td><td>one unknown defined implicitly: whether a solution exists and is unique in the region, and how that was shown</td></tr>
 <tr><td><code>numeric.system</code></td><td>several unknowns solved as a system: how many solutions, whether the list is complete, and their certificates</td></tr>
 <tr><td><code>bounds</code></td><td>a bound over the whole box, checked by the kernel: CHECKED, FAILS (with a point), NOT FOUND or REFUSED (with the reason)</td></tr>
@@ -708,7 +732,7 @@
 <h2>die Spalten einer Zeile</h2><table><tr><th>Spalte</th><th>was es ist</th><th>Pflicht</th><th>Optionen / Beispiele</th></tr>
 <tr><td><b>Name</b></td><td>wie wir es nennen; damit rechnen auch die Formeln</td><td>immer</td><td>line · budget · L</td></tr>
 <tr><td><b>bedeutet</b></td><td>was es HEISST, dass dies wahr ist</td><td>nein</td><td>the invoice line · this sentence is false</td></tr>
-<tr><td><b>Status</b></td><td>woher wir es haben</td><td>immer</td><td>geprüft · widerlegt · ungeprüft · definiert</td></tr>
+<tr><td><b>Status</b></td><td>woher wir es haben</td><td>immer</td><td>geprüft · widerlegt · unsauber · definiert</td></tr>
 <tr><td><b>Grundlage</b></td><td>was es belegt, oder die definierende Formel</td><td>je nach Kontext</td><td>inv-17 · ~Tr(L)</td></tr>
 <tr class="adv"><td><b>Dimension</b></td><td>STÜTZT es die Aussage oder ERLAUBT es sie</td><td>nein</td><td>Stütze (belegt) · Befugnis (erlaubt)</td></tr>
 <tr><td><b>Art der Grundlage</b></td><td>ein Dokument, sofern nicht anders gesagt</td><td>nein</td><td>Dokument · Handlung (nichts zurückzunehmen) · Zertifikat (läuft ab) · andere Zeile · Suche ohne Fund (beweist kein „keins“)</td></tr>
@@ -719,6 +743,7 @@
 <tr class="adv"><td><b>Einzelmessungen</b></td><td>eine Zahl aus einer Stichprobe, keine einzelne Messung</td><td>nein</td><td></td></tr>
 <tr class="adv"><td><b>eine Konvention</b></td><td>kein Wert zu finden, bis einer festgelegt wird (ein ungenanntes Maß, eine Einheit)</td><td>nein</td><td></td></tr>
 <tr class="adv"><td><b>Grad</b></td><td>die Wahrscheinlichkeit, dass diese Aussage wahr ist: 0.3 oder ein Intervall [0.2, 0.4]</td><td>nein</td><td>0.3 · [0.2, 0.4] · 1/3</td></tr>
+<tr class="adv"><td><b>Prüfkosten</b></td><td>was es kostet, diese Aussage zu prüfen: eine Zahl in einer eigenen Einheit (Stunden, Geld) — 3, 0.5, 1/2</td><td>nein</td><td>3 · 0.5 · 1/2</td></tr>
 </table>
 <h2>das Dokument selbst</h2><table><tr><th>Spalte</th><th>was es ist</th><th>Pflicht</th><th>Optionen / Beispiele</th></tr>
 <tr><td><b>zulässige Grundlagen</b></td><td>kommagetrennt; leer heißt: das Tor schweigt</td><td>nein</td><td>registry_extract:place, testimony:story · перебор:act, промер:act, мастер:story</td></tr>
@@ -775,6 +800,7 @@
 <h2>Fehlercodes</h2><table>
 <tr><td><code>E_BADNAME</code></td><td>a name a formula could not use</td></tr>
 <tr><td><code>E_BOUNDVAR</code></td><td>die Variable eines Integrals ist auch eine Zeile — in integral(f, x, a, b) läuft x über [a, b]; geben Sie ihr einen eigenen Buchstaben</td></tr>
+<tr><td><code>E_CHECK_COST</code></td><td>a cost of checking that is not a non-negative number, or on a defined row</td></tr>
 <tr><td><code>E_CLAIM</code></td><td>the claim does not parse</td></tr>
 <tr><td><code>E_COMPARE_ROW</code></td><td>a comparison row that leads back to itself, or a statement definition leaning on a comparison row</td></tr>
 <tr><td><code>E_CONVENTION</code></td><td>a convention also marked as separate measurements, or on a row with no value</td></tr>
@@ -810,6 +836,7 @@
 <tr><td><code>W_EPOCH_NUMERIC</code></td><td>a clock beside a claim that compares numbers: the time layer reads statements only, so the claim is not read across the clock</td></tr>
 <tr><td><code>W_IMPLICIT</code></td><td>one unknown with its search region and real parameters, judged by the implicit judge (every reading checked exactly): for every parameter value in the box, exactly one solution in the region within the interval given; or, when existence or uniqueness is not shown, only that every solution lies in it</td></tr>
 <tr><td><code>W_NO_GLOSS</code></td><td>no gloss, so nobody can check the name means what it seems to</td></tr>
+<tr><td><code>W_QZ_FIELD</code></td><td>a row names a quantum question (observable / subspace): the kernel judges it by its status alone; the lattice reading is the QZ judge&#x27;s</td></tr>
 <tr><td><code>W_REGION_FILTERED</code></td><td>one unknown with a search region (? in [a, b]) and an EXACT answer over all the reals: only its values in the region are kept; none — the claim is refuted in the region</td></tr>
 <tr><td><code>W_REGION_UNUSED</code></td><td>a search region (? in [a, b]) is read where the exact solver proved nothing — as many equations as ? values, every unknown with its region; here it was not used — or it was searched but not exhausted and no solution was certified in it (curves that only touch, or a whole curve of solutions: nothing is claimed)</td></tr>
 <tr><td><code>W_SEARCH_NOT_PROOF</code></td><td>a verified row whose ground is a search that found nothing: it proves no &#x27;none&#x27; and no &#x27;for all&#x27;, so the row is read as not verified — prove it, or ground the bound the search covered</td></tr>
@@ -817,6 +844,7 @@
 <tr><td><code>W_SYSTEM_ALL</code></td><td>every unknown (of the system, or the one unknown) carried a search region (? in [a, b]) and the region was exhausted: the answer lists ALL the solutions there, each the only one in its cube (none: the claim is refuted in the region); a cube may reach out of the region</td></tr>
 <tr><td><code>W_SYSTEM_LOCAL</code></td><td>several `?` values and a claim of as many equations were read as a SYSTEM and solved: each unknown&#x27;s interval is a cube holding a solution, the only one there (Krawczyk&#x27;s test, checked exactly); solutions outside the cube are not excluded — a system may have more than one</td></tr>
 <tr><td><code>W_UNIT_NO_VALUE</code></td><td>a unit with no value</td></tr>
+<tr><td><code>W_UNREAD_FIELD</code></td><td>a field of the document that the kernel does not read (another reader&#x27;s, like the QZ judge&#x27;s `functional`, or a misspelt name): said, not dropped in silence; the verdict does not depend on it</td></tr>
 </table>
 <h2>What comes back</h2><p>One table in, one report out: the judge&#x27;s disposition of the claim, the grade of its warranty, and a section for every instrument the table called. A section that is not there was not called; one that is there says what that instrument found.</p>
 <h3>The disposition</h3><table>
@@ -853,6 +881,7 @@
 <tr><td><code>judge.search_not_proof</code></td><td>rows marked verified on a search that found nothing: read as unverified, since a search proves no &#x27;none&#x27;</td></tr>
 <tr><td><code>judge.chance</code></td><td>rows with a degree between 0 and 1: chance, which no document settles</td></tr>
 <tr><td><code>what_to_check</code></td><td>the smallest sets of checks after which the claim is EARNED, REFUTED, or settled either way (SETTLED)</td></tr>
+<tr><td><code>check_plan</code></td><td>the cheapest order of checks, each next one chosen by the last answer (given a cost of checking on every unverified input; the optimum is a theorem, lean/ZPlan.lean)</td></tr>
 <tr><td><code>passport</code></td><td>the defined rows that the grounding does not settle, by component, with their kind</td></tr>
 <tr><td><code>passport_rows</code></td><td>every defined row: what it holds and how it came out</td></tr>
 <tr><td><code>numeric</code></td><td>the claim read on the numeric floor: values and intervals with units, a disposition, its grade, and the next check</td></tr>
@@ -862,6 +891,7 @@
 <tr><td><code>numeric.comparisons</code></td><td>which comparison each internal atom nc1, nc2, … stands for</td></tr>
 <tr><td><code>numeric.polarity</code></td><td>toward T / toward F: which way the verdict leans while it rides bounds that are unearned and load-bearing (so it is held at ON CREDIT, in either direction)</td></tr>
 <tr><td><code>numeric.missing</code></td><td>for a question the table does not determine: the facts that would settle it</td></tr>
+<tr><td><code>numeric.roots_left</code></td><td>roots of an asked quantity that are not lost, only waiting on an unverified row, and what they turn on</td></tr>
 <tr><td><code>numeric.implicit</code></td><td>one unknown defined implicitly: whether a solution exists and is unique in the region, and how that was shown</td></tr>
 <tr><td><code>numeric.system</code></td><td>several unknowns solved as a system: how many solutions, whether the list is complete, and their certificates</td></tr>
 <tr><td><code>bounds</code></td><td>a bound over the whole box, checked by the kernel: CHECKED, FAILS (with a point), NOT FOUND or REFUSED (with the reason)</td></tr>
@@ -880,7 +910,7 @@
 <h2>les colonnes d&#x27;une ligne</h2><table><tr><th>colonne</th><th>ce que c&#x27;est</th><th>obligatoire</th><th>options / exemples</th></tr>
 <tr><td><b>nom</b></td><td>comme nous l&#x27;appelons ; les formules s&#x27;en servent</td><td>toujours</td><td>line · budget · L</td></tr>
 <tr><td><b>signifie</b></td><td>ce que cela VEUT DIRE que ce soit vrai</td><td>non</td><td>the invoice line · this sentence is false</td></tr>
-<tr><td><b>statut</b></td><td>d&#x27;où cela nous vient</td><td>toujours</td><td>vérifié · réfuté · non vérifié · défini</td></tr>
+<tr><td><b>statut</b></td><td>d&#x27;où cela nous vient</td><td>toujours</td><td>vérifié · réfuté · souillé · défini</td></tr>
 <tr><td><b>fondement</b></td><td>ce qui l&#x27;atteste, ou la formule qui le définit</td><td>selon le contexte</td><td>inv-17 · ~Tr(L)</td></tr>
 <tr class="adv"><td><b>dimension</b></td><td>cela SOUTIENT l&#x27;affirmation ou l&#x27;AUTORISE</td><td>non</td><td>appui (soutient) · autorité (autorise)</td></tr>
 <tr><td><b>type de fondement</b></td><td>un document, sauf mention contraire</td><td>non</td><td>document · acte (rien à retirer) · certificat (expire) · autre ligne · recherche sans résultat (ne prouve aucun « aucun »)</td></tr>
@@ -891,6 +921,7 @@
 <tr class="adv"><td><b>mesures séparées</b></td><td>un nombre issu d&#x27;un échantillon, pas d&#x27;une seule mesure</td><td>non</td><td></td></tr>
 <tr class="adv"><td><b>une convention</b></td><td>pas de valeur à trouver tant qu&#x27;on n&#x27;en fixe pas une (une mesure non nommée, une unité)</td><td>non</td><td></td></tr>
 <tr class="adv"><td><b>degré</b></td><td>la probabilité que cet énoncé soit vrai : 0.3, ou un intervalle [0.2, 0.4]</td><td>non</td><td>0.3 · [0.2, 0.4] · 1/3</td></tr>
+<tr class="adv"><td><b>coût de vérification</b></td><td>ce que coûte la vérification de cet énoncé : un nombre dans une unité à vous (heures, argent) — 3, 0.5, 1/2</td><td>non</td><td>3 · 0.5 · 1/2</td></tr>
 </table>
 <h2>le document lui-même</h2><table><tr><th>colonne</th><th>ce que c&#x27;est</th><th>obligatoire</th><th>options / exemples</th></tr>
 <tr><td><b>fondements admis</b></td><td>separes par des virgules ; vide : la porte se tait</td><td>non</td><td>registry_extract:place, testimony:story · перебор:act, промер:act, мастер:story</td></tr>
@@ -947,6 +978,7 @@
 <h2>codes d&#x27;erreur</h2><table>
 <tr><td><code>E_BADNAME</code></td><td>a name a formula could not use</td></tr>
 <tr><td><code>E_BOUNDVAR</code></td><td>la variable d&#x27;une intégrale est aussi une ligne — dans integral(f, x, a, b), x parcourt [a, b] ; donnez-lui sa propre lettre</td></tr>
+<tr><td><code>E_CHECK_COST</code></td><td>a cost of checking that is not a non-negative number, or on a defined row</td></tr>
 <tr><td><code>E_CLAIM</code></td><td>the claim does not parse</td></tr>
 <tr><td><code>E_COMPARE_ROW</code></td><td>a comparison row that leads back to itself, or a statement definition leaning on a comparison row</td></tr>
 <tr><td><code>E_CONVENTION</code></td><td>a convention also marked as separate measurements, or on a row with no value</td></tr>
@@ -982,6 +1014,7 @@
 <tr><td><code>W_EPOCH_NUMERIC</code></td><td>a clock beside a claim that compares numbers: the time layer reads statements only, so the claim is not read across the clock</td></tr>
 <tr><td><code>W_IMPLICIT</code></td><td>one unknown with its search region and real parameters, judged by the implicit judge (every reading checked exactly): for every parameter value in the box, exactly one solution in the region within the interval given; or, when existence or uniqueness is not shown, only that every solution lies in it</td></tr>
 <tr><td><code>W_NO_GLOSS</code></td><td>no gloss, so nobody can check the name means what it seems to</td></tr>
+<tr><td><code>W_QZ_FIELD</code></td><td>a row names a quantum question (observable / subspace): the kernel judges it by its status alone; the lattice reading is the QZ judge&#x27;s</td></tr>
 <tr><td><code>W_REGION_FILTERED</code></td><td>one unknown with a search region (? in [a, b]) and an EXACT answer over all the reals: only its values in the region are kept; none — the claim is refuted in the region</td></tr>
 <tr><td><code>W_REGION_UNUSED</code></td><td>a search region (? in [a, b]) is read where the exact solver proved nothing — as many equations as ? values, every unknown with its region; here it was not used — or it was searched but not exhausted and no solution was certified in it (curves that only touch, or a whole curve of solutions: nothing is claimed)</td></tr>
 <tr><td><code>W_SEARCH_NOT_PROOF</code></td><td>a verified row whose ground is a search that found nothing: it proves no &#x27;none&#x27; and no &#x27;for all&#x27;, so the row is read as not verified — prove it, or ground the bound the search covered</td></tr>
@@ -989,6 +1022,7 @@
 <tr><td><code>W_SYSTEM_ALL</code></td><td>every unknown (of the system, or the one unknown) carried a search region (? in [a, b]) and the region was exhausted: the answer lists ALL the solutions there, each the only one in its cube (none: the claim is refuted in the region); a cube may reach out of the region</td></tr>
 <tr><td><code>W_SYSTEM_LOCAL</code></td><td>several `?` values and a claim of as many equations were read as a SYSTEM and solved: each unknown&#x27;s interval is a cube holding a solution, the only one there (Krawczyk&#x27;s test, checked exactly); solutions outside the cube are not excluded — a system may have more than one</td></tr>
 <tr><td><code>W_UNIT_NO_VALUE</code></td><td>a unit with no value</td></tr>
+<tr><td><code>W_UNREAD_FIELD</code></td><td>a field of the document that the kernel does not read (another reader&#x27;s, like the QZ judge&#x27;s `functional`, or a misspelt name): said, not dropped in silence; the verdict does not depend on it</td></tr>
 </table>
 <h2>What comes back</h2><p>One table in, one report out: the judge&#x27;s disposition of the claim, the grade of its warranty, and a section for every instrument the table called. A section that is not there was not called; one that is there says what that instrument found.</p>
 <h3>The disposition</h3><table>
@@ -1025,6 +1059,7 @@
 <tr><td><code>judge.search_not_proof</code></td><td>rows marked verified on a search that found nothing: read as unverified, since a search proves no &#x27;none&#x27;</td></tr>
 <tr><td><code>judge.chance</code></td><td>rows with a degree between 0 and 1: chance, which no document settles</td></tr>
 <tr><td><code>what_to_check</code></td><td>the smallest sets of checks after which the claim is EARNED, REFUTED, or settled either way (SETTLED)</td></tr>
+<tr><td><code>check_plan</code></td><td>the cheapest order of checks, each next one chosen by the last answer (given a cost of checking on every unverified input; the optimum is a theorem, lean/ZPlan.lean)</td></tr>
 <tr><td><code>passport</code></td><td>the defined rows that the grounding does not settle, by component, with their kind</td></tr>
 <tr><td><code>passport_rows</code></td><td>every defined row: what it holds and how it came out</td></tr>
 <tr><td><code>numeric</code></td><td>the claim read on the numeric floor: values and intervals with units, a disposition, its grade, and the next check</td></tr>
@@ -1034,6 +1069,7 @@
 <tr><td><code>numeric.comparisons</code></td><td>which comparison each internal atom nc1, nc2, … stands for</td></tr>
 <tr><td><code>numeric.polarity</code></td><td>toward T / toward F: which way the verdict leans while it rides bounds that are unearned and load-bearing (so it is held at ON CREDIT, in either direction)</td></tr>
 <tr><td><code>numeric.missing</code></td><td>for a question the table does not determine: the facts that would settle it</td></tr>
+<tr><td><code>numeric.roots_left</code></td><td>roots of an asked quantity that are not lost, only waiting on an unverified row, and what they turn on</td></tr>
 <tr><td><code>numeric.implicit</code></td><td>one unknown defined implicitly: whether a solution exists and is unique in the region, and how that was shown</td></tr>
 <tr><td><code>numeric.system</code></td><td>several unknowns solved as a system: how many solutions, whether the list is complete, and their certificates</td></tr>
 <tr><td><code>bounds</code></td><td>a bound over the whole box, checked by the kernel: CHECKED, FAILS (with a point), NOT FOUND or REFUSED (with the reason)</td></tr>
@@ -1052,7 +1088,7 @@
 <h2>las columnas de una fila</h2><table><tr><th>columna</th><th>qué es</th><th>obligatorio</th><th>opciones / ejemplos</th></tr>
 <tr><td><b>nombre</b></td><td>cómo lo llamamos; las fórmulas lo usan</td><td>siempre</td><td>line · budget · L</td></tr>
 <tr><td><b>significa</b></td><td>qué SIGNIFICA que esto sea verdadero</td><td>no</td><td>the invoice line · this sentence is false</td></tr>
-<tr><td><b>estado</b></td><td>de dónde nos viene</td><td>siempre</td><td>verificado · refutado · sin verificar · definido</td></tr>
+<tr><td><b>estado</b></td><td>de dónde nos viene</td><td>siempre</td><td>verificado · refutado · sucio · definido</td></tr>
 <tr><td><b>fundamento</b></td><td>qué lo respalda, o la fórmula que lo define</td><td>según el contexto</td><td>inv-17 · ~Tr(L)</td></tr>
 <tr class="adv"><td><b>dimensión</b></td><td>¿SOSTIENE la afirmación o la PERMITE?</td><td>no</td><td>apoyo (sostiene) · autoridad (permite)</td></tr>
 <tr><td><b>tipo de fundamento</b></td><td>un documento, salvo que se diga otra cosa</td><td>no</td><td>documento · acto (nada que retirar) · certificado (caduca) · otra fila · búsqueda sin hallazgo (no prueba un «ninguno»)</td></tr>
@@ -1063,6 +1099,7 @@
 <tr class="adv"><td><b>mediciones separadas</b></td><td>un número de una muestra, no una sola medición</td><td>no</td><td></td></tr>
 <tr class="adv"><td><b>una convención</b></td><td>no hay valor que hallar hasta que se fija uno (una medida sin nombrar, una unidad)</td><td>no</td><td></td></tr>
 <tr class="adv"><td><b>grado</b></td><td>la probabilidad de que este enunciado sea verdadero: 0.3, o un intervalo [0.2, 0.4]</td><td>no</td><td>0.3 · [0.2, 0.4] · 1/3</td></tr>
+<tr class="adv"><td><b>coste de comprobación</b></td><td>lo que cuesta comprobar este enunciado: un número en una unidad propia (horas, dinero) — 3, 0.5, 1/2</td><td>no</td><td>3 · 0.5 · 1/2</td></tr>
 </table>
 <h2>el documento mismo</h2><table><tr><th>columna</th><th>qué es</th><th>obligatorio</th><th>opciones / ejemplos</th></tr>
 <tr><td><b>fundamentos admitidos</b></td><td>separados por comas; vacio: la puerta calla</td><td>no</td><td>registry_extract:place, testimony:story · перебор:act, промер:act, мастер:story</td></tr>
@@ -1119,6 +1156,7 @@
 <h2>códigos de error</h2><table>
 <tr><td><code>E_BADNAME</code></td><td>a name a formula could not use</td></tr>
 <tr><td><code>E_BOUNDVAR</code></td><td>la variable de una integral también es una fila — en integral(f, x, a, b) la x recorre [a, b]; dele una letra propia</td></tr>
+<tr><td><code>E_CHECK_COST</code></td><td>a cost of checking that is not a non-negative number, or on a defined row</td></tr>
 <tr><td><code>E_CLAIM</code></td><td>the claim does not parse</td></tr>
 <tr><td><code>E_COMPARE_ROW</code></td><td>a comparison row that leads back to itself, or a statement definition leaning on a comparison row</td></tr>
 <tr><td><code>E_CONVENTION</code></td><td>a convention also marked as separate measurements, or on a row with no value</td></tr>
@@ -1154,6 +1192,7 @@
 <tr><td><code>W_EPOCH_NUMERIC</code></td><td>a clock beside a claim that compares numbers: the time layer reads statements only, so the claim is not read across the clock</td></tr>
 <tr><td><code>W_IMPLICIT</code></td><td>one unknown with its search region and real parameters, judged by the implicit judge (every reading checked exactly): for every parameter value in the box, exactly one solution in the region within the interval given; or, when existence or uniqueness is not shown, only that every solution lies in it</td></tr>
 <tr><td><code>W_NO_GLOSS</code></td><td>no gloss, so nobody can check the name means what it seems to</td></tr>
+<tr><td><code>W_QZ_FIELD</code></td><td>a row names a quantum question (observable / subspace): the kernel judges it by its status alone; the lattice reading is the QZ judge&#x27;s</td></tr>
 <tr><td><code>W_REGION_FILTERED</code></td><td>one unknown with a search region (? in [a, b]) and an EXACT answer over all the reals: only its values in the region are kept; none — the claim is refuted in the region</td></tr>
 <tr><td><code>W_REGION_UNUSED</code></td><td>a search region (? in [a, b]) is read where the exact solver proved nothing — as many equations as ? values, every unknown with its region; here it was not used — or it was searched but not exhausted and no solution was certified in it (curves that only touch, or a whole curve of solutions: nothing is claimed)</td></tr>
 <tr><td><code>W_SEARCH_NOT_PROOF</code></td><td>a verified row whose ground is a search that found nothing: it proves no &#x27;none&#x27; and no &#x27;for all&#x27;, so the row is read as not verified — prove it, or ground the bound the search covered</td></tr>
@@ -1161,6 +1200,7 @@
 <tr><td><code>W_SYSTEM_ALL</code></td><td>every unknown (of the system, or the one unknown) carried a search region (? in [a, b]) and the region was exhausted: the answer lists ALL the solutions there, each the only one in its cube (none: the claim is refuted in the region); a cube may reach out of the region</td></tr>
 <tr><td><code>W_SYSTEM_LOCAL</code></td><td>several `?` values and a claim of as many equations were read as a SYSTEM and solved: each unknown&#x27;s interval is a cube holding a solution, the only one there (Krawczyk&#x27;s test, checked exactly); solutions outside the cube are not excluded — a system may have more than one</td></tr>
 <tr><td><code>W_UNIT_NO_VALUE</code></td><td>a unit with no value</td></tr>
+<tr><td><code>W_UNREAD_FIELD</code></td><td>a field of the document that the kernel does not read (another reader&#x27;s, like the QZ judge&#x27;s `functional`, or a misspelt name): said, not dropped in silence; the verdict does not depend on it</td></tr>
 </table>
 <h2>What comes back</h2><p>One table in, one report out: the judge&#x27;s disposition of the claim, the grade of its warranty, and a section for every instrument the table called. A section that is not there was not called; one that is there says what that instrument found.</p>
 <h3>The disposition</h3><table>
@@ -1197,6 +1237,7 @@
 <tr><td><code>judge.search_not_proof</code></td><td>rows marked verified on a search that found nothing: read as unverified, since a search proves no &#x27;none&#x27;</td></tr>
 <tr><td><code>judge.chance</code></td><td>rows with a degree between 0 and 1: chance, which no document settles</td></tr>
 <tr><td><code>what_to_check</code></td><td>the smallest sets of checks after which the claim is EARNED, REFUTED, or settled either way (SETTLED)</td></tr>
+<tr><td><code>check_plan</code></td><td>the cheapest order of checks, each next one chosen by the last answer (given a cost of checking on every unverified input; the optimum is a theorem, lean/ZPlan.lean)</td></tr>
 <tr><td><code>passport</code></td><td>the defined rows that the grounding does not settle, by component, with their kind</td></tr>
 <tr><td><code>passport_rows</code></td><td>every defined row: what it holds and how it came out</td></tr>
 <tr><td><code>numeric</code></td><td>the claim read on the numeric floor: values and intervals with units, a disposition, its grade, and the next check</td></tr>
@@ -1206,6 +1247,7 @@
 <tr><td><code>numeric.comparisons</code></td><td>which comparison each internal atom nc1, nc2, … stands for</td></tr>
 <tr><td><code>numeric.polarity</code></td><td>toward T / toward F: which way the verdict leans while it rides bounds that are unearned and load-bearing (so it is held at ON CREDIT, in either direction)</td></tr>
 <tr><td><code>numeric.missing</code></td><td>for a question the table does not determine: the facts that would settle it</td></tr>
+<tr><td><code>numeric.roots_left</code></td><td>roots of an asked quantity that are not lost, only waiting on an unverified row, and what they turn on</td></tr>
 <tr><td><code>numeric.implicit</code></td><td>one unknown defined implicitly: whether a solution exists and is unique in the region, and how that was shown</td></tr>
 <tr><td><code>numeric.system</code></td><td>several unknowns solved as a system: how many solutions, whether the list is complete, and their certificates</td></tr>
 <tr><td><code>bounds</code></td><td>a bound over the whole box, checked by the kernel: CHECKED, FAILS (with a point), NOT FOUND or REFUSED (with the reason)</td></tr>

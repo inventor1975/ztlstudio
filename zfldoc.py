@@ -40,10 +40,13 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 # here, and a deleted one cannot linger.
 CODE_HELP = {
     "E_EMPTY": ("the table has no rows", "в таблице нет строк"),
-    "E_NONAME": ("a row without a name", "строка без имени"),
-    "E_BADNAME": ("a name a formula could not use",
-                  "имя, непригодное для формулы"),
-    "E_DUPNAME": ("the same name twice", "имя повторяется"),
+    "E_FORM_TYPE": ("a value of the wrong kind where the table is read: `rows` that is not a list of rows, or a "
+                    "truth value (true) in a cell that holds text. A number in a cell is read as text written "
+                    "without quotes; null and false are an empty cell; true is neither — write the cell as text, "
+                    "in quotes",
+                    "значение не того вида там, где читается таблица: `rows` — не список строк, либо истинностное "
+                    "значение (true) в текстовой ячейке. Число в ячейке читается как текст без кавычек; null и "
+                    "false — пустая ячейка; true — ни то ни другое: запишите ячейку текстом, в кавычках"),
     "E_TOOLONG": ("a formula longer than 2000 characters — the readers cost the square "
                   "of the length (4.6 s at 39 KB, 0.21 s at 4 KB, measured 2026-09-24); "
                   "split the question",
@@ -64,6 +67,10 @@ CODE_HELP = {
                  "раза, НЕ ограничены (с 30.11.2026): где в одном месте формулы сходятся не больше 10 из "
                  "них, точная гарантия считается; дальше судья ищет свидетельство и говорит UNSEARCHED, "
                  "если не нашёл за отведённое. Строки НЕ ограничены. Делить надо вопрос, а не таблицу"),
+    "E_NONAME": ("a row without a name", "строка без имени"),
+    "E_BADNAME": ("a name a formula could not use",
+                  "имя, непригодное для формулы"),
+    "E_DUPNAME": ("the same name twice", "имя повторяется"),
     "E_RESERVED": ("a constant, connective or function of the language used as a row name — it silently "
                    "changes the reading",
                    "константа, связка или функция языка в роли имени строки — молча меняет разбор"),
@@ -92,6 +99,16 @@ CODE_HELP = {
                         "поэтому утверждение через срок не прочитано"),
     "E_DEGREE": ("a degree that is not a point or interval inside [0, 1], or on a refuted, defined or valued row",
                  "степень вне [0, 1] или не число/интервал, либо на опровергнутой, определённой строке или строке-величине"),
+    "W_QZ_FIELD": ("a row names a quantum question (observable / subspace): the kernel judges it by its status alone; "
+                   "the lattice reading is the QZ judge's",
+                   "строка называет квантовый вопрос (observable / subspace): ядро судит её только по статусу; "
+                   "чтение в решётке — у судьи QZ"),
+    "W_UNREAD_FIELD": ("a field of the document that the kernel does not read (another reader's, like the QZ judge's "
+                       "`functional`, or a misspelt name): said, not dropped in silence; the verdict does not depend on it",
+                       "поле документа, которое ядро не читает (чужое, как `functional` судьи QZ, или имя с опечаткой): "
+                       "сказано, а не молча отброшено; вердикт от него не зависит"),
+    "E_CHECK_COST": ("a cost of checking that is not a non-negative number, or on a defined row",
+                     "цена проверки — не неотрицательное число, либо стоит на определённой строке"),
     "E_NEED": ("a threshold that is not a degree inside [0, 1]", "порог — не степень внутри [0, 1]"),
     "W_SEARCH_NOT_PROOF": ("a verified row whose ground is a search that found nothing: it proves no 'none' and no "
                            "'for all', so the row is read as not verified — prove it, or ground the bound the search "
@@ -108,13 +125,6 @@ CODE_HELP = {
                   "утверждение приравнено к числу знаком `=` — никакое прочтение не делает истинностное значение числом"),
     "E_CONVENTION": ("a convention also marked as separate measurements, or on a row with no value",
                      "договорённость, помеченная ещё и как отдельные измерения, или на строке без значения"),
-    "E_FORM_TYPE": ("a value of the wrong kind where the table is read: `rows` that is not a list of rows, or a "
-                    "truth value (true) in a cell that holds text. A number in a cell is read as text written "
-                    "without quotes; null and false are an empty cell; true is neither — write the cell as text, "
-                    "in quotes",
-                    "значение не того вида там, где читается таблица: `rows` — не список строк, либо истинностное "
-                    "значение (true) в текстовой ячейке. Число в ячейке читается как текст без кавычек; null и "
-                    "false — пустая ячейка; true — ни то ни другое: запишите ячейку текстом, в кавычках"),
     "E_SETS": ("the sets cannot be read, or are over the public limits, or a row has a membership cell's name",
                "множества не читаются, или превышают публичные пределы, или строка носит имя клетки a_in_S"),
     "E_EXPIRY_NO_GROUND": (
@@ -1001,8 +1011,14 @@ def main():
     if "--check" in sys.argv:
         print("ZFL DOC GREEN — the page and the language agree")
         return 0
-    open(OUT, "w", encoding="utf-8").write(page())
-    print(f"  written: {OUT}  ({os.path.getsize(OUT)} bytes)")
+    # The HTML reference page is a studio artifact; write it only where a
+    # static/ directory exists (the ztlstudio repo). In the ZTL repo the
+    # language check above is what matters, and it has already passed.
+    if os.path.isdir(os.path.dirname(OUT)):
+        open(OUT, "w", encoding="utf-8").write(page())
+        print(f"  written: {OUT}  ({os.path.getsize(OUT)} bytes)")
+    else:
+        print(f"  (no {os.path.dirname(OUT)}/ here — the studio repo owns the page)")
     print("ZFL DOC GREEN — the page and the language agree")
     return 0
 

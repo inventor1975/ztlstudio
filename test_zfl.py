@@ -32,6 +32,19 @@ MIXED = {
 }
 
 
+# THE TRANSLATOR LIVES ONLY IN THE STUDIO TREE (2026-12-02: one test file for both trees). It calls language models,
+# which the ZTL repository does not carry; where it is absent its two sections say so and stop — said, not silent.
+import importlib.util as _ilu
+_HAS_TRANSLATOR = _ilu.find_spec("translator") is not None and _ilu.find_spec("providers") is not None
+
+
+def _no_translator(name):
+    if _HAS_TRANSLATOR:
+        return False
+    print(f"   SKIPPED in this tree: {name} needs the studio's translator (it lives only in ztlstudio)")
+    return True
+
+
 def sec1_one_table_three_instruments():
     print("-" * 72)
     print("1. ONE TABLE, AND NOBODY DECLARED A GENRE")
@@ -158,6 +171,8 @@ def sec4_an_unknown_is_a_question_not_a_gap():
 
 
 def sec4c_a_number_without_a_value_goes_back_to_the_translator():
+    if _no_translator("sec4c_a_number_without_a_value_goes_back_to_the_translator"):
+        return
     print("-" * 72)
     print("4c. A NAME READ AS A NUMBER NEEDS A VALUE — AND THE REPAIR LOOP HEARS IT")
     # MEASURED 2026-09-24 on the live studio: three questions in prose, the
@@ -398,6 +413,8 @@ def sec13_naive_sets_are_in_the_language():
     print("   bad names, unknown names, broken JSON, an oversized universe, a name clash: E_SETS, at once.")
 
 def sec14_the_model_chain_moves_on():
+    if _no_translator("sec14_the_model_chain_moves_on"):
+        return
     print("-" * 72)
     print("14. THE MODEL CHAIN (2026-11-05): Groq first, every model in turn, a limit moves on at once")
     import providers
@@ -933,12 +950,16 @@ def sec4b_every_example_runs_and_json_types_are_taken_as_they_come():
     # of them does not have a gap — it makes an issued paper false. So the
     # list is checked here, by the names the v1 studio used, which are the
     # names the paper quotes.
-    import ztlstudio
-    promised = {e["name"] for e in ztlstudio.EXAMPLES}
-    present = {e.get("paper") for e in X.EXAMPLES if e.get("paper")}
-    print(f"   cases the docket promises: {len(promised)}, present: "
-          f"{len(present & promised)}")
-    assert promised <= present, sorted(promised - present)
+    # The studio's own example set (ztlstudio.EXAMPLES) exists only in the studio tree; in ZTL this check says so.
+    if _ilu.find_spec("ztlstudio") is None:
+        print("   SKIPPED in this tree: the docket cross-check needs ztlstudio.EXAMPLES (studio tree only)")
+    else:
+        import ztlstudio
+        promised = {e["name"] for e in ztlstudio.EXAMPLES}
+        present = {e.get("paper") for e in X.EXAMPLES if e.get("paper")}
+        print(f"   cases the docket promises: {len(promised)}, present: "
+              f"{len(present & promised)}")
+        assert promised <= present, sorted(promised - present)
     assert set(kinds) == set(X.KINDS)
     print("   An example is a promise about the machine, so a broken one may")
     print("   not ship. This caught a real crash on the first run: a row with")
@@ -1474,6 +1495,245 @@ def sec21_a_system_in_a_search_region_is_answered_completely():
     print("   sabotage: with the exclusion off the region is never exhausted — no complete answer")
 
 
+def sec26_the_cheapest_order_of_checks():
+    """(2026-11-27) The cost of checking in the language: a row's `check_cost`, and the report's `check_plan` (zplan.py;
+    the optimum is lean/ZPlan.lean). Both sides: a document with no cost gets no section and keeps the rest of its
+    report to the letter; with costs the plan is the judge's own, re-walked here; a missing cost, a bad one, a cost on
+    a defined row and too many statements are refusals; a chance row is never asked; with equal costs the cheapest set
+    is one of the reverse pass's own guaranteed sets; two sabotages are seen."""
+    print("-" * 72)
+    print("§26 the cheapest order of checks: a row's cost of checking")
+    import copy
+    import zplan
+    U = lambda n, c="", **k: dict({"name": n, "status": "unverified", "ground": "", "means": n, "check_cost": c}, **k)
+    C = "(a & b) | (~a & c)"
+    def rep(doc):
+        r = zfl.run(doc)
+        assert r["ok"], r.get("issues")
+        return r["report"]
+    # no cost -> no section; and the rest of the report is what it was without the column
+    plain = rep({"rows": [U("a"), U("b"), U("c")], "claim": C})
+    assert "check_plan" not in plain
+    priced = rep({"rows": [U("a", "1"), U("b", "5"), U("c", "2")], "claim": C})
+    rest = copy.deepcopy(priced); cp = rest.pop("check_plan")
+    assert rest == plain, "a cost of checking moved something besides its own section"
+    # the plan: a first (cost 1), then b or c; the dearest branch is a + b = 6; the set way costs 8
+    assert cp["worst_case"]["cost"] == "6" and cp["worst_case"]["plan"]["check"] == "a" and cp["cheapest_set"]["cost"] == "8", cp
+    assert cp["best_case"]["EARNED"] == {"cost": "3", "if": [["a", "F"], ["c", "T"]]}, cp["best_case"]
+    assert "check a (cost 1)" in cp["worst_case"]["read_as"] and "lean/ZPlan.lean" in cp["proved"]
+    ck = zplan.check(C, {x: "Z" for x in "abc"}, {"a": 1, "b": 5, "c": 2}, cp["worst_case"]["plan"])
+    assert ck == {"ok": True, "worst": "6", "why": None}, ck
+    # the cost as a JSON number, and a fraction
+    cp2 = rep({"rows": [U("a", 1), U("b", "1/2")], "claim": "a & b"})["check_plan"]
+    assert cp2["worst_case"]["cost"] == "3/2" and cp2["worst_case"]["plan"]["check"] == "b", cp2
+    # a verified row keeps its cost and is not asked; the plan is over the unverified ones
+    V = dict(U("a", "100"), status="verified", ground="doc")
+    cp3 = rep({"rows": [V, U("b", "5"), U("c", "2")], "claim": C})["check_plan"]
+    # (a = T: the claim is now b; c is still unverified but no branch needs it - the plan asks b alone)
+    assert cp3["dirty"] == ["b", "c"] and cp3["worst_case"]["cost"] == "5" and cp3["worst_case"]["plan"]["check"] == "b" \
+        and cp3["worst_case"]["checks_at_most"] == 1, cp3
+    # REFUSALS. One cost missing: named, no guess. Bad costs, a cost on a defined row: the document is refused.
+    miss = rep({"rows": [U("a", "1"), U("b"), U("c")], "claim": C})["check_plan"]
+    assert miss.get("no_cost") == ["b", "c"] and "worst_case" not in miss, miss
+    for bad in ("-1", "much", "1/0"):
+        r = zfl.run({"rows": [U("a", bad), U("b", "1")], "claim": "a & b"})
+        assert not r["ok"] and any(i["code"] == "E_CHECK_COST" for i in r["issues"]), (bad, r.get("issues"))
+    r = zfl.run({"rows": [U("a", "1"), U("b", "1"), {"name": "d", "status": "defined", "ground": "a & b", "check_cost": "3"}],
+                 "claim": "d"})
+    assert not r["ok"] and any(i["code"] == "E_CHECK_COST" for i in r["issues"]), r.get("issues")
+    many = [U(f"g{i}", "1") for i in range(zfl.CHECK_PLAN_CAP + 1)]
+    big = rep({"rows": many, "claim": " | ".join(x["name"] for x in many)})["check_plan"]
+    assert "refused" in big and "worst_case" not in big, big
+    edge = [U(f"g{i}", "1") for i in range(zfl.CHECK_PLAN_CAP)]
+    assert rep({"rows": edge, "claim": " | ".join(x["name"] for x in edge)})["check_plan"]["worst_case"]["cost"] == str(zfl.CHECK_PLAN_CAP)
+    # CHANCE: a row with a degree is never asked; where the claim rests on it no plan settles the matter, and that is said
+    A = {"name": "a", "status": "verified", "ground": "m", "degree": "0.3", "means": "a"}
+    ch = rep({"rows": [A, U("c", "2")], "claim": "a | c"})["check_plan"]
+    assert ch["held"] == ["a"] and "worst_case" not in ch and "no plan" in ch["no_plan"] \
+        and ch["best_case"]["EARNED"] == {"cost": "2", "if": [["c", "T"]]}, ch
+    # WITH EQUAL COSTS THE CHEAPEST SET IS ONE OF THE REVERSE PASS'S OWN GUARANTEED SETS (two routes, one answer)
+    n_same = 0
+    for claim in (C, "a & b", "a | b", "(a -> b) & c", "a ^ b", "(a | b) & (a | c)", "a <-> (b & c)"):
+        names = sorted(zfl.names_in(claim))
+        j = rep({"rows": [U(x, "1") for x in names], "claim": claim})
+        fam = sorted(sorted(x) for x in j["what_to_check"]["SETTLED"]["guaranteed"])
+        cs = j["check_plan"]["cheapest_set"]
+        assert sorted(cs["check_together"]) in fam and int(cs["cost"]) == min(len(x) for x in fam), (claim, cs, fam)
+        assert int(j["check_plan"]["worst_case"]["cost"]) <= int(cs["cost"]), claim
+        n_same += 1
+    # SABOTAGE 1: the wiring loses `hold` - the chance row gets asked
+    real_plan = zplan.plan
+    zplan.plan = lambda claim, m, costs, hold=(), cap=10: real_plan(claim, m, dict(costs, a=1), hold=(), cap=cap)
+    try:
+        bad = rep({"rows": [A, U("c", "2")], "claim": "a | c"})["check_plan"]
+        assert bad.get("held") != ["a"] and "worst_case" in bad
+    finally:
+        zplan.plan = real_plan
+    # SABOTAGE 2: the better branch taken for the worse - the price claimed is not the plan's own worst cost
+    zplan.MUTANT["best_branch"] = True
+    try:
+        mut = rep({"rows": [U("a", "1"), U("b", "5")], "claim": "a | b"})["check_plan"]["worst_case"]
+    finally:
+        zplan.MUTANT.clear()
+    assert mut["cost"] == "1" and zplan.check("a | b", {"a": "Z", "b": "Z"}, {"a": 1, "b": 5}, mut["plan"])["worst"] == "6"
+    assert rep({"rows": [U("a", "1"), U("b", "5")], "claim": "a | b"})["check_plan"]["worst_case"]["cost"] == "6"
+    print("   no cost -> no section, the rest of the report untouched; with costs: a first, 6 in the worst case (the set: 8)")
+    print("   a missing cost named, bad costs and a cost on a defined row refused, beyond the cap refused; a chance row")
+    print(f"   never asked; equal costs: the cheapest set is the reverse pass's own on {n_same} claims; two sabotages seen")
+
+
+def sec27_a_quantum_question_is_said_not_dropped():
+    """(2026-11-28) A row carrying `observable` or `subspace` is a valid ZFL row that the kernel does not read as a
+    question: it says so (W_QZ_FIELD), judges as before, and stays silent where no such field stands."""
+    print("-" * 72)
+    print("§27 a quantum question on a row: said, not dropped in silence")
+    base = [{"name": "up", "status": "verified", "ground": "run-1", "means": "up"},
+            {"name": "x1", "status": "unverified", "means": "x1"}]
+    plain = zfl.run({"rows": base, "claim": "up | x1"})
+    for field, val in (("observable", "Z"), ("subspace", "1 0")):
+        rows = [dict(base[0], **{field: val}), base[1]]
+        r = zfl.run({"rows": rows, "claim": "up | x1"})
+        hits = [i for i in r["issues"] if i["code"] == "W_QZ_FIELD"]
+        assert r["ok"] and len(hits) == 1 and hits[0]["level"] == "warn", r["issues"]
+        assert r["report"]["judge"]["disposition"] == plain["report"]["judge"]["disposition"]
+    assert plain["ok"] and not [i for i in plain["issues"] if i["code"] == "W_QZ_FIELD"]
+    assert not [i for i in zfl.run({"rows": [dict(base[0], observable="  "), base[1]], "claim": "up"})["issues"] if i["code"] == "W_QZ_FIELD"]
+    print("   observable / subspace: one warning each, the verdict as without the field; no field or a blank one: silent")
+
+
+def sec28_a_field_that_is_not_read_is_said():
+    """(2026-11-28) `coerce` carries an allow-list of the document's fields and drops the rest. Until today in
+    silence: now each dropped field is NAMED (W_UNREAD_FIELD), the verdict is as without it, a field the kernel
+    reads is never named, and running the door twice changes nothing."""
+    print("-" * 72)
+    print("§28 a field of the document that the kernel does not read: said, not dropped in silence")
+    rows = [{"name": "up", "status": "verified", "ground": "run-1", "means": "up"},
+            {"name": "x1", "status": "unverified", "means": "x1"}]
+    plain = zfl.run({"rows": rows, "claim": "up | x1"})
+    un = lambda r: [i for i in r["issues"] if i["code"] == "W_UNREAD_FIELD"]
+    assert plain["ok"] and not un(plain)
+    r = zfl.run({"rows": rows, "claim": "up | x1", "functional": "up - 1/2 x1"})
+    assert r["ok"] and len(un(r)) == 1 and un(r)[0]["level"] == "warn" and un(r)[0]["where"] == "document / functional", r["issues"]
+    assert "QZ judge" in un(r)[0]["hint"] and r["report"]["judge"]["disposition"] == plain["report"]["judge"]["disposition"]
+    r = zfl.run({"rows": rows, "claim": "up | x1", "gruonds": "run-1", "note": 7})          # a misspelt field, and a stranger
+    assert r["ok"] and sorted(i["where"] for i in un(r)) == ["document / gruonds", "document / note"], r["issues"]
+    assert all("it reads: rows, claim, grounds" in i["hint"] for i in un(r))
+    full = {"rows": rows, "claim": "up | x1", "grounds": "run-1", "ask": [], "need": "0.5", "independent": False, "sets": ""}
+    assert not un(zfl.run(full)), "a field the kernel reads is never named"
+    twice = zfl.coerce(zfl.coerce({"rows": rows, "claim": "up", "functional": "up"}))        # the door, passed twice
+    assert twice["_unread"] == ["functional"] and len(un({"issues": zfl.validate(twice)})) == 1
+    assert len(un({"issues": zfl.validate({"rows": rows, "claim": "up", "x" * 500: 1})})[0]["where"]) < 80, "a long name is cut"
+    print("   functional (the QZ judge's), a misspelt name, a stranger: one warning each, the verdict unchanged; known fields: silent")
+
+
+def sec29_a_wrong_type_at_the_door_is_refused_not_raised():
+    """(2026-11-29) Fuzzing of the QZ judge, reproduced with zfl.run alone: `"rows": 1.5` raised TypeError in coerce, and
+    `true` in a cell that is read as text raised AttributeError / TypeError in validate (name, means, status, ground,
+    degree, value, unit, expires_on). A public judge meets input it did not write: there an exception is a 500, a
+    refusal is an answer. Now: E_FORM_TYPE, addressed to the cell. What is NOT changed: a number in a cell is still
+    text written without quotes; `false` and null still read as an empty cell; a flag (sample, convention) is a flag."""
+    print("-" * 72)
+    print("§29 a wrong TYPE at the door: a refusal with a code and a cell, never an exception")
+    base = {"name": "p", "means": "m", "status": "unverified"}
+    def errs(doc):
+        r = zfl.run(doc)                                         # must not raise: that is the check
+        return [(i["code"], i["where"]) for i in r["issues"] if i["level"] == "error"]
+    for bad in (1.5, True, "abc", {"a": 1}):
+        e = errs({"rows": bad, "claim": "p"})
+        assert ("E_FORM_TYPE", "rows") in e, (bad, e)
+    for empty in (None, 0, "", []):
+        e = errs({"rows": empty, "claim": "p"})
+        assert ("E_FORM_TYPE", "rows") not in e and ("E_EMPTY", "table") in e, (empty, e)
+    n = 0
+    for cell in sorted(zfl.TEXT_CELLS):
+        row = dict(base, status="verified", ground="g") if cell not in ("status", "ground") else dict(base)
+        row[cell] = True
+        e = errs({"rows": [row], "claim": "p"})
+        assert ("E_FORM_TYPE", f"row 1 / {cell}") in e, (cell, e)
+        n += 1
+        for other in (False, None, 3, 2.5, ["a"], {"a": 1}):      # whatever these give, it is not E_FORM_TYPE and not a raise
+            row[cell] = other
+            assert not any(c == "E_FORM_TYPE" for c, _ in errs({"rows": [row], "claim": "p"})), (cell, other)
+    assert n == len(zfl.TEXT_CELLS) >= 12
+    e = errs({"rows": [base, dict(base, name="q", ground=True)], "claim": "p"})
+    assert e == [("E_FORM_TYPE", "row 2 / ground")], e           # addressed to the row and the cell
+    r = zfl.run({"rows": [dict(base, status="verified", ground="g", sample=True, convention=True)], "claim": "p"})
+    assert not any(i["code"] == "E_FORM_TYPE" for i in r["issues"]), "a flag written true is a flag"
+    twice = zfl.coerce(zfl.coerce({"rows": [dict(base, ground=True)], "claim": "p"}))      # the door, passed twice
+    assert [i["where"] for i in zfl.validate(twice) if i["code"] == "E_FORM_TYPE"] == ["row 1 / ground"], "the refusal survives a second pass"
+    hint = [i["hint"] for i in zfl.validate({"rows": [dict(base, means=True)], "claim": "p"}) if i["code"] == "E_FORM_TYPE"][0]
+    assert "true" in hint and "quotes" in hint, hint
+    print(f"   rows that are not a list; true in each of the {n} text cells: E_FORM_TYPE at the cell. Numbers, false, null, flags: as before")
+
+
+def sec11c_the_kernel_trees_caps():
+    """Found by probing the public API (2026-09-24): a value past float range
+    made run() raise from the ledger branch (the service answered 500), and a
+    long product chain took seconds, the readers being quadratic in length."""
+    import time
+    print("\n### 11. A public service cannot be made to raise or to stall")
+    # The atom cap counts what the core READS (2026-09-26). A comparison is an
+    # atom (one name, fourteen comparisons cost seconds); a witness label on a
+    # non-defined row is not (introspect's `san-guard-filter_var-...-L48` read
+    # as five atoms refused 1 080 SARD documents).
+    # (2026-09-27: comparisons are capped on their own at 16, plain atoms at 10)
+    for n, capped in ((16, False), (17, True)):
+        chain = {"claim": " ^ ".join(f"(x <= {j})" for j in range(1, n + 1)),
+                 "rows": [{"name": "x", "means": "x", "status": "unverified", "value": "[0,50]"}]}
+        got = any(i["code"] == "E_TOOBIG" for i in zfl.validate(chain))
+        assert got == capped, f"{n} comparisons: capped={got}, want {capped}"
+    labels = {"claim": "safe", "rows": [
+        {"name": "tainted", "ground_kind": "act", "status": "verified", "ground": "src-_GET-L45", "means": "t"},
+        {"name": "sanitized", "ground_kind": "act", "status": "verified",
+         "ground": "san-guard-filter_var-FILTER_VALIDATE_FLOAT-L48", "means": "s"},
+        {"name": "safe", "status": "defined", "ground": "~Tr(tainted) | Tr(sanitized)", "means": "c"}]}
+    assert not any(i["code"] == "E_TOOBIG" for i in zfl.validate(labels)), "witness labels are not atoms"
+    print("   the cap counts comparisons, not witness labels: ok")
+    # 2026-09-29: plain atoms are capped by REPEATS (10), all atoms at 64. The exact
+    # guarantee branches only on atoms named twice (zverify._only); E57 puts the
+    # hardness there. MEASURED in ztlstudio a78db5a (40 read-once atoms < 0.01 s;
+    # 30 repeated in guard -> ~PHP(6,5), 0.66 s).
+    def _rows(ns):
+        return [{"name": n, "means": n, "status": "unverified"} for n in ns]
+    once = [f"a{i}" for i in range(40)]
+    assert not any(i["code"] == "E_TOOBIG" for i in zfl.validate(
+        {"claim": " & ".join(once), "rows": _rows(once)})), "40 atoms named once are not capped"
+    rep = [f"b{i}" for i in range(11)]
+    assert not any(i["code"] == "E_TOOBIG" for i in zfl.validate(
+        {"claim": " & ".join(f"({x} | ~{x})" for x in rep[:10]), "rows": _rows(rep[:10])})), "10 repeated pass"
+    # 2026-11-30: past 10 repeated the FORM decides (zreach.width, MAX_SHARED): 11 conjuncts (b | ~b) meet nowhere
+    # (width 1) and pass; "xor of 11 <-> xor of 11" meets at its root (width 11) and is capped.
+    assert not any(i["code"] == "E_TOOBIG" for i in zfl.validate(
+        {"claim": " & ".join(f"({x} | ~{x})" for x in rep), "rows": _rows(rep)})), "11 repeated, width 1, pass"
+    # 2026-11-30, later: past the form the judge SEARCHES (zcdcl, checked evidence) — no refusal on repeated atoms
+    assert not any(i["code"] == "E_TOOBIG" for i in zfl.validate(
+        {"claim": "(" + " ^ ".join(rep) + ") <-> (" + " ^ ".join(reversed(rep)) + ")", "rows": _rows(rep)})), \
+        "11 repeated meeting at one node: admitted, the judge decides or says UNSEARCHED"
+    many = [f"c{i}" for i in range(65)]
+    assert any(i["code"] == "E_TOOBIG" for i in zfl.validate(
+        {"claim": " & ".join(many), "rows": _rows(many)})), "65 distinct are capped"
+    print("   plain atoms: repeated ones not capped (exact within the form, searched past it); 64 in all: ok")
+    big = {"claim": "*".join(["a"] * 200) + " > b", "rows": [
+        {"name": "a", "means": "a", "status": "verified", "ground": "doc", "value": "1" + "0" * 1000},
+        {"name": "b", "means": "b", "status": "verified", "ground": "doc", "value": "1"}]}
+    r = zfl.run(big)                       # raised OverflowError until this date
+    assert r["ok"] is False and any(i["code"] == "E_UNREADABLE" for i in r["issues"]), r
+    rows = [{"name": "a", "means": "a", "status": "verified", "ground": "doc", "value": "2"},
+            {"name": "b", "means": "b", "status": "verified", "ground": "doc", "value": "1"}]
+    long_claim = "*".join(["a"] * 2500) + " > b"
+    codes = [(i["code"], i["where"]) for i in zfl.run({"claim": long_claim, "rows": rows})["issues"]]
+    assert ("E_TOOLONG", "claim") in codes, codes
+    long_ground = [{"name": "s", "means": "s", "status": "defined", "ground": " & ".join(["~Tr(s)"] * 800)}]
+    codes = [(i["code"], i["where"]) for i in zfl.run({"rows": long_ground})["issues"]]
+    assert ("E_TOOLONG", "row 1") in codes, codes
+    near = "*".join(["a"] * 995) + " > b"             # just under the cap (2000 since 2026-09-27)
+    t0 = time.time()
+    r = zfl.run({"claim": near, "rows": rows})
+    assert "E_TOOLONG" not in [i["code"] for i in r.get("issues", [])] and time.time() - t0 < 2.0, r
+    print("   a value past float range is an issue, not a traceback; a formula")
+    print("   over 2000 characters is refused by name; one under it reads fast.")
+
+
 if __name__ == "__main__":
     print("=" * 72)
     print("ZFL v2 — the table, headless")
@@ -1494,6 +1754,7 @@ if __name__ == "__main__":
     sec10_what_the_ground_holds_and_what_to_check()
     sec11_a_public_service_cannot_be_made_to_raise_or_to_stall()
     sec11b_the_cap_counts_repeated_atoms()
+    sec11c_the_kernel_trees_caps()
     sec12_a_bound_over_the_whole_box_by_certificate()
     sec13_naive_sets_are_in_the_language()
     sec14_the_model_chain_moves_on()
@@ -1510,6 +1771,10 @@ if __name__ == "__main__":
     sec23_one_unknown_in_a_search_region()
     sec24_an_implicit_law_with_parameters_and_scientific_numbers()
     sec25_the_red_team_on_regions()
+    sec26_the_cheapest_order_of_checks()
+    sec27_a_quantum_question_is_said_not_dropped()
+    sec28_a_field_that_is_not_read_is_said()
+    sec29_a_wrong_type_at_the_door_is_refused_not_raised()
     print("=" * 72)
     print("ZFL2 GREEN — one table, the genre computed rather than declared,")
     print("errors addressed to the cell the eye is on, and the numeric floor,")
