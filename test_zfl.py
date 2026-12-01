@@ -34,6 +34,7 @@ MIXED = {
 
 # THE TRANSLATOR LIVES ONLY IN THE STUDIO TREE (2026-12-02: one test file for both trees). It calls language models,
 # which the ZTL repository does not carry; where it is absent its two sections say so and stop — said, not silent.
+# The word is NOT RUN, not SKIPPED: run_all reads SKIPPED anywhere in the output as the whole stand skipped.
 import importlib.util as _ilu
 _HAS_TRANSLATOR = _ilu.find_spec("translator") is not None and _ilu.find_spec("providers") is not None
 
@@ -41,7 +42,7 @@ _HAS_TRANSLATOR = _ilu.find_spec("translator") is not None and _ilu.find_spec("p
 def _no_translator(name):
     if _HAS_TRANSLATOR:
         return False
-    print(f"   SKIPPED in this tree: {name} needs the studio's translator (it lives only in ztlstudio)")
+    print(f"   NOT RUN in this tree: {name} needs the studio's translator (it lives only in ztlstudio)")
     return True
 
 
@@ -952,7 +953,7 @@ def sec4b_every_example_runs_and_json_types_are_taken_as_they_come():
     # names the paper quotes.
     # The studio's own example set (ztlstudio.EXAMPLES) exists only in the studio tree; in ZTL this check says so.
     if _ilu.find_spec("ztlstudio") is None:
-        print("   SKIPPED in this tree: the docket cross-check needs ztlstudio.EXAMPLES (studio tree only)")
+        print("   NOT RUN in this tree: the docket cross-check needs ztlstudio.EXAMPLES (studio tree only)")
     else:
         import ztlstudio
         promised = {e["name"] for e in ztlstudio.EXAMPLES}
