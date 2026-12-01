@@ -1328,9 +1328,10 @@ def sec12_a_bound_over_the_whole_box_by_certificate():
         t = time.process_time()
         zfl.run({"rows": rows3, "claim": "", "bounds": [{"bound": x + " <= 1/1000000"}] * 4})
         worst = max(worst, time.process_time() - t)
-    # CPU time, not wall time (2026-12-02): run_all runs 30 stands at once, and under that load this loop's wall time
-    # went from 1.78 s alone to 12.2 s; what a public worker pays is the CPU, and that is what is bounded here
-    assert worst < 3, worst
+    # CPU time, not wall time, and a bound that tells a stall from a busy machine (2026-12-02). MEASURED: this loop's
+    # worst document 1.78 s wall alone; under run_all (30 stands at once, beside a training run) 12.2 s wall and 5.8 s
+    # CPU. The stall this guards against held a worker for minutes; 8 s CPU catches that and survives the load.
+    assert worst < 8, worst
     print(f"   a public service: the worst probed document (products up to 200 factors, 4 certificates "
           f"asked, {zfl.MAX_CERTIFICATES} read) took {worst:.2f} s")
 
