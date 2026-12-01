@@ -2173,9 +2173,17 @@ def what_to_check(claim, marking, unverified, hold=()):
     # its cap stand.
     # REPEATED INPUTS TOO (ZTL 6df2b38): the repeated ones are enumerated as worlds, the
     # rest still read off the tables — the cap stands only past REPEAT_CAP repeated inputs.
+    # THE TABLES' PASS HAS ITS OWN LIMITS (2026-12-02, found when the studio's and ZTL's zfl were merged: test_form_cap's
+    # random pool hung the reverse pass, and the public studio had carried the same stall since October). "No size cap"
+    # was true of the work per answer, not of the answer: the minimal sets can be exponentially many, and repeated
+    # inputs multiply the worlds. MEASURED 2026-12-02 (what_to_check, process time): random claims of the cost stand by
+    # number of repeated inputs - 0: worst 0.01 s (258 claims), 1: 0.02 s (12), 2: 2.89 s (18), 3-6: most over 3 s;
+    # (a1|b1)&...&(an|bn): 12 inputs 0.01 s, 14 0.02 s, 16 0.10 s, 20 over 120 s; with one input repeated in every
+    # clause, 17 inputs 0.19 s. So the tables' pass runs at most READ_ONCE_REPEATED repeated inputs and READ_ONCE_INPUTS
+    # inputs; past either the enumeration and its cap stand, and the refusal says so.
     occ = _occurrences(phi, {})
     repeated = [a for a in own if occ.get(a, 0) > 1]
-    read_once = len(repeated) <= zbackward_tree.REPEAT_CAP
+    read_once = len(repeated) <= READ_ONCE_REPEATED and len(own) <= READ_ONCE_INPUTS
     if len(own) > BACKWARD_CAP and not read_once:
         return {"refused": f"{len(own)} unverified inputs, {len(repeated)} of them used more than "
                            f"once; the reverse pass is then computed up to {BACKWARD_CAP} (it calls the "
@@ -2212,6 +2220,10 @@ def what_to_check(claim, marking, unverified, hold=()):
 # 4 grounds 0.01 / 0.36 s; 5: 0.04 / 1.05 s; 6: 0.12 / 2.83 s; 7: 0.40 / 7.85 s; 8: 1.39 / 22.19 s (3^n whole judges).
 # The plan is asked for only by a document that states costs, so 6 is paid by those who want it; beyond 6 it refuses.
 CHECK_PLAN_CAP = 6
+
+
+READ_ONCE_REPEATED = 1     # MEASURED 2026-12-02, see what_to_check
+READ_ONCE_INPUTS = 16      # MEASURED 2026-12-02, see what_to_check
 
 
 def _occurrences(phi, acc):

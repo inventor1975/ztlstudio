@@ -1734,6 +1734,29 @@ def sec11c_the_kernel_trees_caps():
     print("   over 2000 characters is refused by name; one under it reads fast.")
 
 
+def sec30_the_reverse_pass_cannot_stall():
+    """THE REVERSE PASS HAS LIMITS OF ITS OWN (2026-12-02). This 203-character claim on 24 names, six of them repeated,
+    held the public studio's reverse pass for minutes since October (zbackward_tree's worlds times an exponential
+    family of minimal sets); found when the two trees' zfl were merged. Now: refused at once, with the reason."""
+    print("-" * 72)
+    print("30. THE REVERSE PASS CANNOT BE MADE TO STALL")
+    import time as _t
+    claim = '(((((x17 -> (~x2 ^ x11)) -> x1) | (((~x0 & x11) <-> (x0 ^ ~x10)) ^ (x11 | (x11 -> ~x11)))) | ((x13 ^ ((x8 <-> x19) -> (~x16 -> x16))) -> ((~x20 -> (x18 -> x20)) ^ ((~x22 ^ x13) -> (x20 <-> x21))))) & x8)'
+    d = {"rows": [{"name": f"x{j}", "status": "unverified"} for j in range(24)], "claim": claim}
+    t0 = _t.process_time()
+    r = zfl.run(d)
+    dt = _t.process_time() - t0
+    w = r["report"].get("what_to_check") or {}
+    print(f"   {dt:.2f} s; what_to_check: {w}")
+    assert dt < 2.0, dt
+    assert "refused" in w and "used more than once" in w["refused"], w
+    f8 = " & ".join(f"(a{i} | b{i})" for i in range(8))
+    names = [f"a{i}" for i in range(8)] + [f"b{i}" for i in range(8)]
+    t0 = _t.process_time()
+    w8 = zfl.what_to_check(f8, {a: "Z" for a in names}, sorted(names))
+    assert _t.process_time() - t0 < 2.0 and "refused" not in w8, w8      # 16 read-once inputs: still answered
+
+
 if __name__ == "__main__":
     print("=" * 72)
     print("ZFL v2 — the table, headless")
@@ -1775,6 +1798,7 @@ if __name__ == "__main__":
     sec27_a_quantum_question_is_said_not_dropped()
     sec28_a_field_that_is_not_read_is_said()
     sec29_a_wrong_type_at_the_door_is_refused_not_raised()
+    sec30_the_reverse_pass_cannot_stall()
     print("=" * 72)
     print("ZFL2 GREEN — one table, the genre computed rather than declared,")
     print("errors addressed to the cell the eye is on, and the numeric floor,")
