@@ -129,6 +129,61 @@
 <tr><td><code>W_SYSTEM_ALL</code></td><td>every unknown (of the system, or the one unknown) carried a search region (? in [a, b]) and the region was exhausted: the answer lists ALL the solutions there, each the only one in its cube (none: the claim is refuted in the region); a cube may reach out of the region</td></tr>
 <tr><td><code>W_SYSTEM_LOCAL</code></td><td>several `?` values and a claim of as many equations were read as a SYSTEM and solved: each unknown&#x27;s interval is a cube holding a solution, the only one there (Krawczyk&#x27;s test, checked exactly); solutions outside the cube are not excluded — a system may have more than one</td></tr>
 <tr><td><code>W_UNIT_NO_VALUE</code></td><td>a unit with no value</td></tr>
+</table>
+<h2>What comes back</h2><p>One table in, one report out: the judge&#x27;s disposition of the claim, the grade of its warranty, and a section for every instrument the table called. A section that is not there was not called; one that is there says what that instrument found.</p>
+<h3>The disposition</h3><table>
+<tr><td><code>EARNED</code></td><td>true under every reading of every occurrence of the unverified values: settled whatever they turn out to be</td></tr>
+<tr><td><code>EARNED IF STABLE</code></td><td>not settled read by read, but true after every verification of the unverified values, to either answer — provided each keeps one value until then; the judge names which</td></tr>
+<tr><td><code>ON CREDIT</code></td><td>true as written now, and some verification would refute it</td></tr>
+<tr><td><code>OPEN</code></td><td>not true as written, and the verifications disagree: not established</td></tr>
+<tr><td><code>UNSEARCHED</code></td><td>not established, and nothing checked says how the verifications stand: too many repeated unverified values meet in one place for the exact pass, and the judge&#x27;s own searcher found no evidence either way within its limit; the value as written is still given</td></tr>
+<tr><td><code>REFUTED IF STABLE</code></td><td>the mirror of EARNED IF STABLE: false after every verification</td></tr>
+<tr><td><code>REFUTED</code></td><td>false under every reading of every occurrence: settled whatever the unverified values turn out to be</td></tr>
+<tr><td><code>E</code></td><td>unjudgeable: the claim rests on a name with no subject (an absent row, or an interval written backwards); nothing to verify — repair the claim or withdraw it</td></tr>
+</table>
+<h3>The warranty grade</h3><table>
+<tr><td><code>hereditary</code></td><td>no verification of any of the unverified values, in any combination, changes the verdict</td></tr>
+<tr><td><code>sound</code></td><td>every full verification agrees with the verdict, but a partial one can change it on the way</td></tr>
+<tr><td><code>sound-or-better</code></td><td>every full verification agrees with the verdict; whether partial ones can change it was not computed within the budget</td></tr>
+<tr><td><code>until-verification</code></td><td>some verification changes the verdict: it holds until then</td></tr>
+<tr><td><code>undetermined</code></td><td>the grade could not be computed within the budget: said, not guessed</td></tr>
+</table>
+<h3>The passport of a defined row</h3><table>
+<tr><td><code>GROUNDED</code></td><td>the grounding gives it a classical value: no passport is needed</td></tr>
+<tr><td><code>INTRINSIC</code></td><td>not grounded, yet exactly one classical model exists: the value is forced, not chosen</td></tr>
+<tr><td><code>UNDERDETERMINED</code></td><td>two or more classical models: open until someone stipulates a value</td></tr>
+<tr><td><code>PARADOX</code></td><td>no classical model: the refusal is permanent, no act can lift it</td></tr>
+<tr><td><code>INPUT</code></td><td>an unverified input brought into the system: open until verified</td></tr>
+<tr><td><code>DOWNSTREAM</code></td><td>sound itself, but it reads quarantined rows below; the culprits are named</td></tr>
+</table>
+<h3>The report, section by section</h3><table>
+<tr><td><code>judge</code></td><td>the claim judged as a whole: verdict (its value as written), disposition, grade, the unverified names it rests on, and why</td></tr>
+<tr><td><code>judge.why</code></td><td>the reason in words, with what to verify</td></tr>
+<tr><td><code>judge.classical_safe</code></td><td>every statement the claim reads is verified, so the classical laws, the substitution of equivalents and the excluded middle hold for it</td></tr>
+<tr><td><code>judge.credit</code></td><td>UNREDEEMABLE: the claim is on credit and rests on a row whose ground is refuted or expired, so no later verification can redeem it</td></tr>
+<tr><td><code>judge.unredeemable</code></td><td>the rows that make the claim unredeemable</td></tr>
+<tr><td><code>judge.search_not_proof</code></td><td>rows marked verified on a search that found nothing: read as unverified, since a search proves no &#x27;none&#x27;</td></tr>
+<tr><td><code>judge.chance</code></td><td>rows with a degree between 0 and 1: chance, which no document settles</td></tr>
+<tr><td><code>what_to_check</code></td><td>the smallest sets of checks after which the claim is EARNED, REFUTED, or settled either way (SETTLED)</td></tr>
+<tr><td><code>passport</code></td><td>the defined rows that the grounding does not settle, by component, with their kind</td></tr>
+<tr><td><code>passport_rows</code></td><td>every defined row: what it holds and how it came out</td></tr>
+<tr><td><code>numeric</code></td><td>the claim read on the numeric floor: values and intervals with units, a disposition, its grade, and the next check</td></tr>
+<tr><td><code>numeric.verdict</code></td><td>the numeric claim&#x27;s value as written</td></tr>
+<tr><td><code>numeric.grade</code></td><td>the numeric verdict&#x27;s warranty grade</td></tr>
+<tr><td><code>numeric.unverified</code></td><td>the unverified rows the numbers rest on</td></tr>
+<tr><td><code>numeric.comparisons</code></td><td>which comparison each internal atom nc1, nc2, … stands for</td></tr>
+<tr><td><code>numeric.polarity</code></td><td>toward T / toward F: which way the verdict leans while it rides bounds that are unearned and load-bearing (so it is held at ON CREDIT, in either direction)</td></tr>
+<tr><td><code>numeric.missing</code></td><td>for a question the table does not determine: the facts that would settle it</td></tr>
+<tr><td><code>numeric.implicit</code></td><td>one unknown defined implicitly: whether a solution exists and is unique in the region, and how that was shown</td></tr>
+<tr><td><code>numeric.system</code></td><td>several unknowns solved as a system: how many solutions, whether the list is complete, and their certificates</td></tr>
+<tr><td><code>bounds</code></td><td>a bound over the whole box, checked by the kernel: CHECKED, FAILS (with a point), NOT FOUND or REFUSED (with the reason)</td></tr>
+<tr><td><code>epoch</code></td><td>for each expiry event: the claim read before and after it, and whether the disposition survives</td></tr>
+<tr><td><code>ledger</code></td><td>the rows as entries on documents: each claim&#x27;s disposition and assurance, a bracket per ground for what falls if that ground goes (from the book as declared to the book read strict: the blast radius), and the assumption every bracket rests on — that distinct ground names are distinct documents</td></tr>
+<tr><td><code>receipt</code></td><td>the verdict&#x27;s receipt: the claim, the rows that hold it, the verdict with its grade, the epoch, expiries, and a digest that binds them</td></tr>
+<tr><td><code>on_stipulation</code></td><td>names that earned their status on a ground the document declared as said, not shown</td></tr>
+<tr><td><code>demoted_grounds</code></td><td>rows that claimed a ground outside the admissible list and were read as unverified</td></tr>
+<tr><td><code>sets</code></td><td>the sets: each set&#x27;s earned members and non-members, a passport for every undecided cell, and the claims over the whole universe</td></tr>
+<tr><td><code>degree</code></td><td>the claim&#x27;s degree: the least and greatest probability that it is true, each end proved; with a threshold, the disposition against it</td></tr>
 </table></div><div class='lang' id='ru' dir='ltr' hidden><h1>ZFL — Zero-trust Formal Language, язык студии (ZTL — сама логика, ZFL — то, как для неё пишут)</h1>
 <h2>Почему таблица, а не синтаксис</h2><p>Всё, что вы здесь пишете, — один документ: список ИМЁН, каждое из которых говорит, откуда оно у вас, плюс то, что вы про них УТВЕРЖДАЕТЕ. Никакого жанра объявлять не надо и режим выбирать не надо. Какие приборы ответят — числовой пол, паспортный стол, тетрадь, судья — следует из того, какие клетки вы заполнили.</p>
 <h2>Правило, лежащее под всем</h2><p>Истина не даётся в кредит. Имя проверено, когда проверка произведена, и колонка «основание» — это место, где вы говорите, чем именно. Имя без основания не ложно — оно НЕ ПРОВЕРЕНО, и это честный третий ответ, ради которого вся эта логика и существует.</p>
@@ -246,6 +301,61 @@
 <tr><td><code>W_SYSTEM_ALL</code></td><td>у каждой неизвестной (системы или единственной) была область поиска (? in [a, b]), и область исчерпана: ответ перечисляет ВСЕ решения в ней, каждое единственное в своём кубе (ни одного — утверждение опровергнуто в области); куб может выходить за область</td></tr>
 <tr><td><code>W_SYSTEM_LOCAL</code></td><td>несколько величин `?` и утверждение из стольких же уравнений прочитаны как СИСТЕМА и решены: интервалы неизвестных — куб, в котором есть решение, и оно там единственное (тест Кравчика, проверен точно); решения вне куба не исключены — у системы их может быть несколько</td></tr>
 <tr><td><code>W_UNIT_NO_VALUE</code></td><td>единица без величины</td></tr>
+</table>
+<h2>Что приходит в ответ</h2><p>Таблица на входе, один отчёт на выходе: диспозиция утверждения от судьи, ступень его гарантии и раздел от каждого прибора, которого таблица позвала. Раздела нет — прибор не звали; раздел есть — он говорит, что прибор нашёл.</p>
+<h3>Диспозиция</h3><table>
+<tr><td><code>EARNED</code></td><td>истинно при каждом прочтении каждого вхождения непроверенных значений: решено, чем бы они ни оказались</td></tr>
+<tr><td><code>EARNED IF STABLE</code></td><td>по прочтениям не решено, но истинно после любой проверки непроверенных значений, с любым ответом, — если каждое держит одно значение до тех пор; судья называет какие</td></tr>
+<tr><td><code>ON CREDIT</code></td><td>истинно как написано сейчас, и какая-то проверка его опровергнет</td></tr>
+<tr><td><code>OPEN</code></td><td>не истинно как написано, и проверки расходятся: не установлено</td></tr>
+<tr><td><code>UNSEARCHED</code></td><td>не установлено, и ничего проверенного не говорит, как стоят проверки: слишком много повторных непроверенных значений сходится в одном месте для точного прохода, а собственный поисковик судьи в своём пределе не нашёл свидетельства ни туда, ни сюда; значение как написано всё равно дано</td></tr>
+<tr><td><code>REFUTED IF STABLE</code></td><td>зеркало EARNED IF STABLE: ложно после любой проверки</td></tr>
+<tr><td><code>REFUTED</code></td><td>ложно при каждом прочтении каждого вхождения: решено, чем бы ни оказались непроверенные значения</td></tr>
+<tr><td><code>E</code></td><td>не судимо: утверждение опирается на имя без предмета (отсутствующая строка или интервал, записанный задом наперёд); проверять нечего — исправьте утверждение или снимите его</td></tr>
+</table>
+<h3>Ступень гарантии</h3><table>
+<tr><td><code>hereditary</code></td><td>никакая проверка непроверенных значений, в любом сочетании, не меняет вердикт</td></tr>
+<tr><td><code>sound</code></td><td>каждая полная проверка согласна с вердиктом, но частичная может изменить его по дороге</td></tr>
+<tr><td><code>sound-or-better</code></td><td>каждая полная проверка согласна с вердиктом; могут ли его изменить частичные, в пределах бюджета не вычислено</td></tr>
+<tr><td><code>until-verification</code></td><td>какая-то проверка меняет вердикт: он держится до неё</td></tr>
+<tr><td><code>undetermined</code></td><td>ступень не удалось вычислить в пределах бюджета: сказано, а не угадано</td></tr>
+</table>
+<h3>Паспорт определённой строки</h3><table>
+<tr><td><code>GROUNDED</code></td><td>обоснование даёт ей классическое значение: паспорт не нужен</td></tr>
+<tr><td><code>INTRINSIC</code></td><td>не обосновано, но классическая модель ровно одна: значение вынуждено, а не выбрано</td></tr>
+<tr><td><code>UNDERDETERMINED</code></td><td>две классические модели или больше: открыто, пока кто-то не установит значение</td></tr>
+<tr><td><code>PARADOX</code></td><td>классической модели нет: отказ навсегда, никакой акт его не снимет</td></tr>
+<tr><td><code>INPUT</code></td><td>непроверенный вход, внесённый в систему: открыто до проверки</td></tr>
+<tr><td><code>DOWNSTREAM</code></td><td>сама по себе в порядке, но читает строки в карантине ниже; виновники названы</td></tr>
+</table>
+<h3>Отчёт, раздел за разделом</h3><table>
+<tr><td><code>judge</code></td><td>утверждение, судимое целиком: вердикт (значение как написано), диспозиция, ступень, непроверенные имена, на которых оно держится, и почему</td></tr>
+<tr><td><code>judge.why</code></td><td>причина словами и что проверить</td></tr>
+<tr><td><code>judge.classical_safe</code></td><td>каждое утверждение, которое читает утверждение, проверено, поэтому для него верны классические законы, замена равносильных и исключённое третье</td></tr>
+<tr><td><code>judge.credit</code></td><td>UNREDEEMABLE: утверждение в кредит и опирается на строку, чьё основание опровергнуто или истекло, поэтому никакая будущая проверка его не погасит</td></tr>
+<tr><td><code>judge.unredeemable</code></td><td>строки, из-за которых утверждение непогашаемо</td></tr>
+<tr><td><code>judge.search_not_proof</code></td><td>строки, помеченные проверенными по поиску, который ничего не нашёл: читаются как непроверенные, ведь поиск не доказывает «нет»</td></tr>
+<tr><td><code>judge.chance</code></td><td>строки со степенью между 0 и 1: случай, который не решит никакой документ</td></tr>
+<tr><td><code>what_to_check</code></td><td>наименьшие наборы проверок, после которых утверждение EARNED, REFUTED или решено в любую сторону (SETTLED)</td></tr>
+<tr><td><code>passport</code></td><td>определённые строки, которых обоснование не решает, по компонентам, с их видом</td></tr>
+<tr><td><code>passport_rows</code></td><td>каждая определённая строка: что она держит и чем кончилась</td></tr>
+<tr><td><code>numeric</code></td><td>утверждение на числовом этаже: значения и интервалы с единицами, диспозиция, её ступень и следующая проверка</td></tr>
+<tr><td><code>numeric.verdict</code></td><td>значение числового утверждения как написано</td></tr>
+<tr><td><code>numeric.grade</code></td><td>ступень гарантии числового вердикта</td></tr>
+<tr><td><code>numeric.unverified</code></td><td>непроверенные строки, на которых стоят числа</td></tr>
+<tr><td><code>numeric.comparisons</code></td><td>какое сравнение стоит за каждым внутренним атомом nc1, nc2, …</td></tr>
+<tr><td><code>numeric.polarity</code></td><td>toward T / toward F: куда клонится вердикт, пока он едет на незаработанных и несущих границах (поэтому он держится на ON CREDIT, в любую сторону)</td></tr>
+<tr><td><code>numeric.missing</code></td><td>для вопроса, который таблица не определяет: факты, которые его решат</td></tr>
+<tr><td><code>numeric.implicit</code></td><td>одна неизвестная, заданная неявно: существует ли решение и единственно ли оно в области, и как это показано</td></tr>
+<tr><td><code>numeric.system</code></td><td>несколько неизвестных, решённых как система: сколько решений, полон ли список и их сертификаты</td></tr>
+<tr><td><code>bounds</code></td><td>граница на весь бокс, проверенная ядром: CHECKED, FAILS (с точкой), NOT FOUND или REFUSED (с причиной)</td></tr>
+<tr><td><code>epoch</code></td><td>для каждого события истечения: утверждение до и после него и переживает ли его диспозиция</td></tr>
+<tr><td><code>ledger</code></td><td>строки как записи на документах: диспозиция и надёжность каждого утверждения, вилка на каждое основание — что падёт, если оно уйдёт (от книги как объявлено до книги, прочитанной строго: радиус взрыва), и допущение, на котором стоит каждая вилка, — что разные имена оснований суть разные документы</td></tr>
+<tr><td><code>receipt</code></td><td>квитанция вердикта: утверждение, строки, которые его держат, вердикт со ступенью, эпоха, сроки и отпечаток, связывающий их</td></tr>
+<tr><td><code>on_stipulation</code></td><td>имена, заработавшие статус на основании, которое документ объявил сказанным, а не предъявленным</td></tr>
+<tr><td><code>demoted_grounds</code></td><td>строки с основанием вне списка допустимых, прочитанные как непроверенные</td></tr>
+<tr><td><code>sets</code></td><td>множества: заработанные члены и не-члены каждого, паспорт для каждой нерешённой клетки и утверждения обо всём универсуме</td></tr>
+<tr><td><code>degree</code></td><td>степень утверждения: наименьшая и наибольшая вероятность, что оно истинно, каждый конец доказан; с порогом — диспозиция относительно него</td></tr>
 </table></div><div class='lang' id='uk' dir='ltr' hidden><h1>ZFL — Zero-trust Formal Language, мова студії (ZTL — це логіка; ZFL — як для неї писати)</h1>
 <h2>Чому таблиця, а не синтаксис</h2><p>Усе, що ви тут пишете, — один документ: перелік ІМЕН, кожне каже, звідки воно у вас, плюс те, що ви про них СТВЕРДЖУЄТЕ. Немає жанру, який треба оголосити, і немає режиму, який треба обрати. Які прилади відповідять — числова підлога, паспортний стіл, зошит, суддя — випливає з того, які клітинки ви заповнили.</p>
 <h2>Одне правило під усім</h2><p>Істина не видається в кредит. Ім&#x27;я перевірене тоді, коли перевірку справді зробили, і стовпець підстави — це місце, де ви кажете, що саме її зробило. Ім&#x27;я, під яким нічого немає, не хибне — воно неперевірене, і це чесна третя відповідь, заради якої ця логіка й існує.</p>
@@ -363,6 +473,61 @@
 <tr><td><code>W_SYSTEM_ALL</code></td><td>every unknown (of the system, or the one unknown) carried a search region (? in [a, b]) and the region was exhausted: the answer lists ALL the solutions there, each the only one in its cube (none: the claim is refuted in the region); a cube may reach out of the region</td></tr>
 <tr><td><code>W_SYSTEM_LOCAL</code></td><td>several `?` values and a claim of as many equations were read as a SYSTEM and solved: each unknown&#x27;s interval is a cube holding a solution, the only one there (Krawczyk&#x27;s test, checked exactly); solutions outside the cube are not excluded — a system may have more than one</td></tr>
 <tr><td><code>W_UNIT_NO_VALUE</code></td><td>a unit with no value</td></tr>
+</table>
+<h2>What comes back</h2><p>One table in, one report out: the judge&#x27;s disposition of the claim, the grade of its warranty, and a section for every instrument the table called. A section that is not there was not called; one that is there says what that instrument found.</p>
+<h3>The disposition</h3><table>
+<tr><td><code>EARNED</code></td><td>true under every reading of every occurrence of the unverified values: settled whatever they turn out to be</td></tr>
+<tr><td><code>EARNED IF STABLE</code></td><td>not settled read by read, but true after every verification of the unverified values, to either answer — provided each keeps one value until then; the judge names which</td></tr>
+<tr><td><code>ON CREDIT</code></td><td>true as written now, and some verification would refute it</td></tr>
+<tr><td><code>OPEN</code></td><td>not true as written, and the verifications disagree: not established</td></tr>
+<tr><td><code>UNSEARCHED</code></td><td>not established, and nothing checked says how the verifications stand: too many repeated unverified values meet in one place for the exact pass, and the judge&#x27;s own searcher found no evidence either way within its limit; the value as written is still given</td></tr>
+<tr><td><code>REFUTED IF STABLE</code></td><td>the mirror of EARNED IF STABLE: false after every verification</td></tr>
+<tr><td><code>REFUTED</code></td><td>false under every reading of every occurrence: settled whatever the unverified values turn out to be</td></tr>
+<tr><td><code>E</code></td><td>unjudgeable: the claim rests on a name with no subject (an absent row, or an interval written backwards); nothing to verify — repair the claim or withdraw it</td></tr>
+</table>
+<h3>The warranty grade</h3><table>
+<tr><td><code>hereditary</code></td><td>no verification of any of the unverified values, in any combination, changes the verdict</td></tr>
+<tr><td><code>sound</code></td><td>every full verification agrees with the verdict, but a partial one can change it on the way</td></tr>
+<tr><td><code>sound-or-better</code></td><td>every full verification agrees with the verdict; whether partial ones can change it was not computed within the budget</td></tr>
+<tr><td><code>until-verification</code></td><td>some verification changes the verdict: it holds until then</td></tr>
+<tr><td><code>undetermined</code></td><td>the grade could not be computed within the budget: said, not guessed</td></tr>
+</table>
+<h3>The passport of a defined row</h3><table>
+<tr><td><code>GROUNDED</code></td><td>the grounding gives it a classical value: no passport is needed</td></tr>
+<tr><td><code>INTRINSIC</code></td><td>not grounded, yet exactly one classical model exists: the value is forced, not chosen</td></tr>
+<tr><td><code>UNDERDETERMINED</code></td><td>two or more classical models: open until someone stipulates a value</td></tr>
+<tr><td><code>PARADOX</code></td><td>no classical model: the refusal is permanent, no act can lift it</td></tr>
+<tr><td><code>INPUT</code></td><td>an unverified input brought into the system: open until verified</td></tr>
+<tr><td><code>DOWNSTREAM</code></td><td>sound itself, but it reads quarantined rows below; the culprits are named</td></tr>
+</table>
+<h3>The report, section by section</h3><table>
+<tr><td><code>judge</code></td><td>the claim judged as a whole: verdict (its value as written), disposition, grade, the unverified names it rests on, and why</td></tr>
+<tr><td><code>judge.why</code></td><td>the reason in words, with what to verify</td></tr>
+<tr><td><code>judge.classical_safe</code></td><td>every statement the claim reads is verified, so the classical laws, the substitution of equivalents and the excluded middle hold for it</td></tr>
+<tr><td><code>judge.credit</code></td><td>UNREDEEMABLE: the claim is on credit and rests on a row whose ground is refuted or expired, so no later verification can redeem it</td></tr>
+<tr><td><code>judge.unredeemable</code></td><td>the rows that make the claim unredeemable</td></tr>
+<tr><td><code>judge.search_not_proof</code></td><td>rows marked verified on a search that found nothing: read as unverified, since a search proves no &#x27;none&#x27;</td></tr>
+<tr><td><code>judge.chance</code></td><td>rows with a degree between 0 and 1: chance, which no document settles</td></tr>
+<tr><td><code>what_to_check</code></td><td>the smallest sets of checks after which the claim is EARNED, REFUTED, or settled either way (SETTLED)</td></tr>
+<tr><td><code>passport</code></td><td>the defined rows that the grounding does not settle, by component, with their kind</td></tr>
+<tr><td><code>passport_rows</code></td><td>every defined row: what it holds and how it came out</td></tr>
+<tr><td><code>numeric</code></td><td>the claim read on the numeric floor: values and intervals with units, a disposition, its grade, and the next check</td></tr>
+<tr><td><code>numeric.verdict</code></td><td>the numeric claim&#x27;s value as written</td></tr>
+<tr><td><code>numeric.grade</code></td><td>the numeric verdict&#x27;s warranty grade</td></tr>
+<tr><td><code>numeric.unverified</code></td><td>the unverified rows the numbers rest on</td></tr>
+<tr><td><code>numeric.comparisons</code></td><td>which comparison each internal atom nc1, nc2, … stands for</td></tr>
+<tr><td><code>numeric.polarity</code></td><td>toward T / toward F: which way the verdict leans while it rides bounds that are unearned and load-bearing (so it is held at ON CREDIT, in either direction)</td></tr>
+<tr><td><code>numeric.missing</code></td><td>for a question the table does not determine: the facts that would settle it</td></tr>
+<tr><td><code>numeric.implicit</code></td><td>one unknown defined implicitly: whether a solution exists and is unique in the region, and how that was shown</td></tr>
+<tr><td><code>numeric.system</code></td><td>several unknowns solved as a system: how many solutions, whether the list is complete, and their certificates</td></tr>
+<tr><td><code>bounds</code></td><td>a bound over the whole box, checked by the kernel: CHECKED, FAILS (with a point), NOT FOUND or REFUSED (with the reason)</td></tr>
+<tr><td><code>epoch</code></td><td>for each expiry event: the claim read before and after it, and whether the disposition survives</td></tr>
+<tr><td><code>ledger</code></td><td>the rows as entries on documents: each claim&#x27;s disposition and assurance, a bracket per ground for what falls if that ground goes (from the book as declared to the book read strict: the blast radius), and the assumption every bracket rests on — that distinct ground names are distinct documents</td></tr>
+<tr><td><code>receipt</code></td><td>the verdict&#x27;s receipt: the claim, the rows that hold it, the verdict with its grade, the epoch, expiries, and a digest that binds them</td></tr>
+<tr><td><code>on_stipulation</code></td><td>names that earned their status on a ground the document declared as said, not shown</td></tr>
+<tr><td><code>demoted_grounds</code></td><td>rows that claimed a ground outside the admissible list and were read as unverified</td></tr>
+<tr><td><code>sets</code></td><td>the sets: each set&#x27;s earned members and non-members, a passport for every undecided cell, and the claims over the whole universe</td></tr>
+<tr><td><code>degree</code></td><td>the claim&#x27;s degree: the least and greatest probability that it is true, each end proved; with a threshold, the disposition against it</td></tr>
 </table></div><div class='lang' id='he' dir='rtl' hidden><h1>ZFL — Zero-trust Formal Language, שפת הסטודיו (ZTL היא הלוגיקה; ZFL היא איך כותבים עבורה)</h1>
 <h2>למה טבלה ולא תחביר</h2><p>כל מה שאתם כותבים כאן הוא מסמך אחד: רשימת שמות, כל אחד אומר מאיפה הוא הגיע אליכם, ובנוסף מה אתם טוענים עליהם. אין ז&#x27;אנר להכריז עליו ואין מצב לבחור. אילו כלים יענו — הרצפה המספרית, לשכת הדרכונים, הפנקס, השופט — נובע מאילו תאים מילאתם.</p>
 <h2>הכלל האחד שמתחת לכול</h2><p>אמת אינה ניתנת באשראי. שם מאומת כאשר אימות באמת נעשה, ועמודת האסמכתא היא המקום שבו אתם אומרים מה עשה אותו. שם שאין דבר מאחוריו איננו שקרי — הוא לא אומת, וזו תשובה שלישית ישרה, והסיבה שהלוגיקה הזו קיימת.</p>
@@ -480,6 +645,61 @@
 <tr><td><code>W_SYSTEM_ALL</code></td><td>every unknown (of the system, or the one unknown) carried a search region (? in [a, b]) and the region was exhausted: the answer lists ALL the solutions there, each the only one in its cube (none: the claim is refuted in the region); a cube may reach out of the region</td></tr>
 <tr><td><code>W_SYSTEM_LOCAL</code></td><td>several `?` values and a claim of as many equations were read as a SYSTEM and solved: each unknown&#x27;s interval is a cube holding a solution, the only one there (Krawczyk&#x27;s test, checked exactly); solutions outside the cube are not excluded — a system may have more than one</td></tr>
 <tr><td><code>W_UNIT_NO_VALUE</code></td><td>a unit with no value</td></tr>
+</table>
+<h2>What comes back</h2><p>One table in, one report out: the judge&#x27;s disposition of the claim, the grade of its warranty, and a section for every instrument the table called. A section that is not there was not called; one that is there says what that instrument found.</p>
+<h3>The disposition</h3><table>
+<tr><td><code>EARNED</code></td><td>true under every reading of every occurrence of the unverified values: settled whatever they turn out to be</td></tr>
+<tr><td><code>EARNED IF STABLE</code></td><td>not settled read by read, but true after every verification of the unverified values, to either answer — provided each keeps one value until then; the judge names which</td></tr>
+<tr><td><code>ON CREDIT</code></td><td>true as written now, and some verification would refute it</td></tr>
+<tr><td><code>OPEN</code></td><td>not true as written, and the verifications disagree: not established</td></tr>
+<tr><td><code>UNSEARCHED</code></td><td>not established, and nothing checked says how the verifications stand: too many repeated unverified values meet in one place for the exact pass, and the judge&#x27;s own searcher found no evidence either way within its limit; the value as written is still given</td></tr>
+<tr><td><code>REFUTED IF STABLE</code></td><td>the mirror of EARNED IF STABLE: false after every verification</td></tr>
+<tr><td><code>REFUTED</code></td><td>false under every reading of every occurrence: settled whatever the unverified values turn out to be</td></tr>
+<tr><td><code>E</code></td><td>unjudgeable: the claim rests on a name with no subject (an absent row, or an interval written backwards); nothing to verify — repair the claim or withdraw it</td></tr>
+</table>
+<h3>The warranty grade</h3><table>
+<tr><td><code>hereditary</code></td><td>no verification of any of the unverified values, in any combination, changes the verdict</td></tr>
+<tr><td><code>sound</code></td><td>every full verification agrees with the verdict, but a partial one can change it on the way</td></tr>
+<tr><td><code>sound-or-better</code></td><td>every full verification agrees with the verdict; whether partial ones can change it was not computed within the budget</td></tr>
+<tr><td><code>until-verification</code></td><td>some verification changes the verdict: it holds until then</td></tr>
+<tr><td><code>undetermined</code></td><td>the grade could not be computed within the budget: said, not guessed</td></tr>
+</table>
+<h3>The passport of a defined row</h3><table>
+<tr><td><code>GROUNDED</code></td><td>the grounding gives it a classical value: no passport is needed</td></tr>
+<tr><td><code>INTRINSIC</code></td><td>not grounded, yet exactly one classical model exists: the value is forced, not chosen</td></tr>
+<tr><td><code>UNDERDETERMINED</code></td><td>two or more classical models: open until someone stipulates a value</td></tr>
+<tr><td><code>PARADOX</code></td><td>no classical model: the refusal is permanent, no act can lift it</td></tr>
+<tr><td><code>INPUT</code></td><td>an unverified input brought into the system: open until verified</td></tr>
+<tr><td><code>DOWNSTREAM</code></td><td>sound itself, but it reads quarantined rows below; the culprits are named</td></tr>
+</table>
+<h3>The report, section by section</h3><table>
+<tr><td><code>judge</code></td><td>the claim judged as a whole: verdict (its value as written), disposition, grade, the unverified names it rests on, and why</td></tr>
+<tr><td><code>judge.why</code></td><td>the reason in words, with what to verify</td></tr>
+<tr><td><code>judge.classical_safe</code></td><td>every statement the claim reads is verified, so the classical laws, the substitution of equivalents and the excluded middle hold for it</td></tr>
+<tr><td><code>judge.credit</code></td><td>UNREDEEMABLE: the claim is on credit and rests on a row whose ground is refuted or expired, so no later verification can redeem it</td></tr>
+<tr><td><code>judge.unredeemable</code></td><td>the rows that make the claim unredeemable</td></tr>
+<tr><td><code>judge.search_not_proof</code></td><td>rows marked verified on a search that found nothing: read as unverified, since a search proves no &#x27;none&#x27;</td></tr>
+<tr><td><code>judge.chance</code></td><td>rows with a degree between 0 and 1: chance, which no document settles</td></tr>
+<tr><td><code>what_to_check</code></td><td>the smallest sets of checks after which the claim is EARNED, REFUTED, or settled either way (SETTLED)</td></tr>
+<tr><td><code>passport</code></td><td>the defined rows that the grounding does not settle, by component, with their kind</td></tr>
+<tr><td><code>passport_rows</code></td><td>every defined row: what it holds and how it came out</td></tr>
+<tr><td><code>numeric</code></td><td>the claim read on the numeric floor: values and intervals with units, a disposition, its grade, and the next check</td></tr>
+<tr><td><code>numeric.verdict</code></td><td>the numeric claim&#x27;s value as written</td></tr>
+<tr><td><code>numeric.grade</code></td><td>the numeric verdict&#x27;s warranty grade</td></tr>
+<tr><td><code>numeric.unverified</code></td><td>the unverified rows the numbers rest on</td></tr>
+<tr><td><code>numeric.comparisons</code></td><td>which comparison each internal atom nc1, nc2, … stands for</td></tr>
+<tr><td><code>numeric.polarity</code></td><td>toward T / toward F: which way the verdict leans while it rides bounds that are unearned and load-bearing (so it is held at ON CREDIT, in either direction)</td></tr>
+<tr><td><code>numeric.missing</code></td><td>for a question the table does not determine: the facts that would settle it</td></tr>
+<tr><td><code>numeric.implicit</code></td><td>one unknown defined implicitly: whether a solution exists and is unique in the region, and how that was shown</td></tr>
+<tr><td><code>numeric.system</code></td><td>several unknowns solved as a system: how many solutions, whether the list is complete, and their certificates</td></tr>
+<tr><td><code>bounds</code></td><td>a bound over the whole box, checked by the kernel: CHECKED, FAILS (with a point), NOT FOUND or REFUSED (with the reason)</td></tr>
+<tr><td><code>epoch</code></td><td>for each expiry event: the claim read before and after it, and whether the disposition survives</td></tr>
+<tr><td><code>ledger</code></td><td>the rows as entries on documents: each claim&#x27;s disposition and assurance, a bracket per ground for what falls if that ground goes (from the book as declared to the book read strict: the blast radius), and the assumption every bracket rests on — that distinct ground names are distinct documents</td></tr>
+<tr><td><code>receipt</code></td><td>the verdict&#x27;s receipt: the claim, the rows that hold it, the verdict with its grade, the epoch, expiries, and a digest that binds them</td></tr>
+<tr><td><code>on_stipulation</code></td><td>names that earned their status on a ground the document declared as said, not shown</td></tr>
+<tr><td><code>demoted_grounds</code></td><td>rows that claimed a ground outside the admissible list and were read as unverified</td></tr>
+<tr><td><code>sets</code></td><td>the sets: each set&#x27;s earned members and non-members, a passport for every undecided cell, and the claims over the whole universe</td></tr>
+<tr><td><code>degree</code></td><td>the claim&#x27;s degree: the least and greatest probability that it is true, each end proved; with a threshold, the disposition against it</td></tr>
 </table></div><div class='lang' id='de' dir='ltr' hidden><h1>ZFL — Zero-trust Formal Language, die Sprache des Studios (ZTL ist die Logik; ZFL ist, wie man dafür schreibt)</h1>
 <h2>Warum eine Tabelle und keine Syntax</h2><p>Alles, was Sie hier schreiben, ist EIN Dokument: eine Liste von NAMEN, jeder sagt, woher er bei Ihnen steht, dazu das, was Sie über sie BEHAUPTEN. Es gibt keine Gattung zu erklären und keinen Modus zu wählen. Welche Instrumente antworten — die Zahlenebene, das Passamt, das Buch, der Richter — ergibt sich daraus, welche Zellen Sie gefüllt haben.</p>
 <h2>Die eine Regel darunter</h2><p>Wahrheit wird nicht auf Kredit gewährt. Ein Name ist geprüft, wenn eine Prüfung stattgefunden hat, und die Spalte Grundlage ist der Ort, an dem Sie sagen, was sie hervorgebracht hat. Ein Name ohne etwas dahinter ist nicht falsch — er ist ungeprüft, und das ist eine ehrliche dritte Antwort und der Grund, warum es diese Logik gibt.</p>
@@ -597,6 +817,61 @@
 <tr><td><code>W_SYSTEM_ALL</code></td><td>every unknown (of the system, or the one unknown) carried a search region (? in [a, b]) and the region was exhausted: the answer lists ALL the solutions there, each the only one in its cube (none: the claim is refuted in the region); a cube may reach out of the region</td></tr>
 <tr><td><code>W_SYSTEM_LOCAL</code></td><td>several `?` values and a claim of as many equations were read as a SYSTEM and solved: each unknown&#x27;s interval is a cube holding a solution, the only one there (Krawczyk&#x27;s test, checked exactly); solutions outside the cube are not excluded — a system may have more than one</td></tr>
 <tr><td><code>W_UNIT_NO_VALUE</code></td><td>a unit with no value</td></tr>
+</table>
+<h2>What comes back</h2><p>One table in, one report out: the judge&#x27;s disposition of the claim, the grade of its warranty, and a section for every instrument the table called. A section that is not there was not called; one that is there says what that instrument found.</p>
+<h3>The disposition</h3><table>
+<tr><td><code>EARNED</code></td><td>true under every reading of every occurrence of the unverified values: settled whatever they turn out to be</td></tr>
+<tr><td><code>EARNED IF STABLE</code></td><td>not settled read by read, but true after every verification of the unverified values, to either answer — provided each keeps one value until then; the judge names which</td></tr>
+<tr><td><code>ON CREDIT</code></td><td>true as written now, and some verification would refute it</td></tr>
+<tr><td><code>OPEN</code></td><td>not true as written, and the verifications disagree: not established</td></tr>
+<tr><td><code>UNSEARCHED</code></td><td>not established, and nothing checked says how the verifications stand: too many repeated unverified values meet in one place for the exact pass, and the judge&#x27;s own searcher found no evidence either way within its limit; the value as written is still given</td></tr>
+<tr><td><code>REFUTED IF STABLE</code></td><td>the mirror of EARNED IF STABLE: false after every verification</td></tr>
+<tr><td><code>REFUTED</code></td><td>false under every reading of every occurrence: settled whatever the unverified values turn out to be</td></tr>
+<tr><td><code>E</code></td><td>unjudgeable: the claim rests on a name with no subject (an absent row, or an interval written backwards); nothing to verify — repair the claim or withdraw it</td></tr>
+</table>
+<h3>The warranty grade</h3><table>
+<tr><td><code>hereditary</code></td><td>no verification of any of the unverified values, in any combination, changes the verdict</td></tr>
+<tr><td><code>sound</code></td><td>every full verification agrees with the verdict, but a partial one can change it on the way</td></tr>
+<tr><td><code>sound-or-better</code></td><td>every full verification agrees with the verdict; whether partial ones can change it was not computed within the budget</td></tr>
+<tr><td><code>until-verification</code></td><td>some verification changes the verdict: it holds until then</td></tr>
+<tr><td><code>undetermined</code></td><td>the grade could not be computed within the budget: said, not guessed</td></tr>
+</table>
+<h3>The passport of a defined row</h3><table>
+<tr><td><code>GROUNDED</code></td><td>the grounding gives it a classical value: no passport is needed</td></tr>
+<tr><td><code>INTRINSIC</code></td><td>not grounded, yet exactly one classical model exists: the value is forced, not chosen</td></tr>
+<tr><td><code>UNDERDETERMINED</code></td><td>two or more classical models: open until someone stipulates a value</td></tr>
+<tr><td><code>PARADOX</code></td><td>no classical model: the refusal is permanent, no act can lift it</td></tr>
+<tr><td><code>INPUT</code></td><td>an unverified input brought into the system: open until verified</td></tr>
+<tr><td><code>DOWNSTREAM</code></td><td>sound itself, but it reads quarantined rows below; the culprits are named</td></tr>
+</table>
+<h3>The report, section by section</h3><table>
+<tr><td><code>judge</code></td><td>the claim judged as a whole: verdict (its value as written), disposition, grade, the unverified names it rests on, and why</td></tr>
+<tr><td><code>judge.why</code></td><td>the reason in words, with what to verify</td></tr>
+<tr><td><code>judge.classical_safe</code></td><td>every statement the claim reads is verified, so the classical laws, the substitution of equivalents and the excluded middle hold for it</td></tr>
+<tr><td><code>judge.credit</code></td><td>UNREDEEMABLE: the claim is on credit and rests on a row whose ground is refuted or expired, so no later verification can redeem it</td></tr>
+<tr><td><code>judge.unredeemable</code></td><td>the rows that make the claim unredeemable</td></tr>
+<tr><td><code>judge.search_not_proof</code></td><td>rows marked verified on a search that found nothing: read as unverified, since a search proves no &#x27;none&#x27;</td></tr>
+<tr><td><code>judge.chance</code></td><td>rows with a degree between 0 and 1: chance, which no document settles</td></tr>
+<tr><td><code>what_to_check</code></td><td>the smallest sets of checks after which the claim is EARNED, REFUTED, or settled either way (SETTLED)</td></tr>
+<tr><td><code>passport</code></td><td>the defined rows that the grounding does not settle, by component, with their kind</td></tr>
+<tr><td><code>passport_rows</code></td><td>every defined row: what it holds and how it came out</td></tr>
+<tr><td><code>numeric</code></td><td>the claim read on the numeric floor: values and intervals with units, a disposition, its grade, and the next check</td></tr>
+<tr><td><code>numeric.verdict</code></td><td>the numeric claim&#x27;s value as written</td></tr>
+<tr><td><code>numeric.grade</code></td><td>the numeric verdict&#x27;s warranty grade</td></tr>
+<tr><td><code>numeric.unverified</code></td><td>the unverified rows the numbers rest on</td></tr>
+<tr><td><code>numeric.comparisons</code></td><td>which comparison each internal atom nc1, nc2, … stands for</td></tr>
+<tr><td><code>numeric.polarity</code></td><td>toward T / toward F: which way the verdict leans while it rides bounds that are unearned and load-bearing (so it is held at ON CREDIT, in either direction)</td></tr>
+<tr><td><code>numeric.missing</code></td><td>for a question the table does not determine: the facts that would settle it</td></tr>
+<tr><td><code>numeric.implicit</code></td><td>one unknown defined implicitly: whether a solution exists and is unique in the region, and how that was shown</td></tr>
+<tr><td><code>numeric.system</code></td><td>several unknowns solved as a system: how many solutions, whether the list is complete, and their certificates</td></tr>
+<tr><td><code>bounds</code></td><td>a bound over the whole box, checked by the kernel: CHECKED, FAILS (with a point), NOT FOUND or REFUSED (with the reason)</td></tr>
+<tr><td><code>epoch</code></td><td>for each expiry event: the claim read before and after it, and whether the disposition survives</td></tr>
+<tr><td><code>ledger</code></td><td>the rows as entries on documents: each claim&#x27;s disposition and assurance, a bracket per ground for what falls if that ground goes (from the book as declared to the book read strict: the blast radius), and the assumption every bracket rests on — that distinct ground names are distinct documents</td></tr>
+<tr><td><code>receipt</code></td><td>the verdict&#x27;s receipt: the claim, the rows that hold it, the verdict with its grade, the epoch, expiries, and a digest that binds them</td></tr>
+<tr><td><code>on_stipulation</code></td><td>names that earned their status on a ground the document declared as said, not shown</td></tr>
+<tr><td><code>demoted_grounds</code></td><td>rows that claimed a ground outside the admissible list and were read as unverified</td></tr>
+<tr><td><code>sets</code></td><td>the sets: each set&#x27;s earned members and non-members, a passport for every undecided cell, and the claims over the whole universe</td></tr>
+<tr><td><code>degree</code></td><td>the claim&#x27;s degree: the least and greatest probability that it is true, each end proved; with a threshold, the disposition against it</td></tr>
 </table></div><div class='lang' id='fr' dir='ltr' hidden><h1>ZFL — Zero-trust Formal Language, le langage du studio (ZTL est la logique ; ZFL est la façon d&#x27;écrire pour elle)</h1>
 <h2>Pourquoi un tableau et non une syntaxe</h2><p>Tout ce que vous écrivez ici est UN document : une liste de NOMS, chacun disant d&#x27;où il vous vient, plus ce que vous AFFIRMEZ à leur sujet. Aucun genre à déclarer, aucun mode à choisir. Quels instruments répondent — le socle numérique, le bureau des passeports, le registre, le juge — découle des cases que vous avez remplies.</p>
 <h2>La règle unique en dessous</h2><p>La vérité ne se donne pas à crédit. Un nom est vérifié quand une vérification a bien eu lieu, et la colonne fondement est l&#x27;endroit où vous dites ce qui l&#x27;a produite. Un nom sans rien derrière n&#x27;est pas faux — il est non vérifié, ce qui est une troisième réponse honnête et la raison d&#x27;être de cette logique.</p>
@@ -714,6 +989,61 @@
 <tr><td><code>W_SYSTEM_ALL</code></td><td>every unknown (of the system, or the one unknown) carried a search region (? in [a, b]) and the region was exhausted: the answer lists ALL the solutions there, each the only one in its cube (none: the claim is refuted in the region); a cube may reach out of the region</td></tr>
 <tr><td><code>W_SYSTEM_LOCAL</code></td><td>several `?` values and a claim of as many equations were read as a SYSTEM and solved: each unknown&#x27;s interval is a cube holding a solution, the only one there (Krawczyk&#x27;s test, checked exactly); solutions outside the cube are not excluded — a system may have more than one</td></tr>
 <tr><td><code>W_UNIT_NO_VALUE</code></td><td>a unit with no value</td></tr>
+</table>
+<h2>What comes back</h2><p>One table in, one report out: the judge&#x27;s disposition of the claim, the grade of its warranty, and a section for every instrument the table called. A section that is not there was not called; one that is there says what that instrument found.</p>
+<h3>The disposition</h3><table>
+<tr><td><code>EARNED</code></td><td>true under every reading of every occurrence of the unverified values: settled whatever they turn out to be</td></tr>
+<tr><td><code>EARNED IF STABLE</code></td><td>not settled read by read, but true after every verification of the unverified values, to either answer — provided each keeps one value until then; the judge names which</td></tr>
+<tr><td><code>ON CREDIT</code></td><td>true as written now, and some verification would refute it</td></tr>
+<tr><td><code>OPEN</code></td><td>not true as written, and the verifications disagree: not established</td></tr>
+<tr><td><code>UNSEARCHED</code></td><td>not established, and nothing checked says how the verifications stand: too many repeated unverified values meet in one place for the exact pass, and the judge&#x27;s own searcher found no evidence either way within its limit; the value as written is still given</td></tr>
+<tr><td><code>REFUTED IF STABLE</code></td><td>the mirror of EARNED IF STABLE: false after every verification</td></tr>
+<tr><td><code>REFUTED</code></td><td>false under every reading of every occurrence: settled whatever the unverified values turn out to be</td></tr>
+<tr><td><code>E</code></td><td>unjudgeable: the claim rests on a name with no subject (an absent row, or an interval written backwards); nothing to verify — repair the claim or withdraw it</td></tr>
+</table>
+<h3>The warranty grade</h3><table>
+<tr><td><code>hereditary</code></td><td>no verification of any of the unverified values, in any combination, changes the verdict</td></tr>
+<tr><td><code>sound</code></td><td>every full verification agrees with the verdict, but a partial one can change it on the way</td></tr>
+<tr><td><code>sound-or-better</code></td><td>every full verification agrees with the verdict; whether partial ones can change it was not computed within the budget</td></tr>
+<tr><td><code>until-verification</code></td><td>some verification changes the verdict: it holds until then</td></tr>
+<tr><td><code>undetermined</code></td><td>the grade could not be computed within the budget: said, not guessed</td></tr>
+</table>
+<h3>The passport of a defined row</h3><table>
+<tr><td><code>GROUNDED</code></td><td>the grounding gives it a classical value: no passport is needed</td></tr>
+<tr><td><code>INTRINSIC</code></td><td>not grounded, yet exactly one classical model exists: the value is forced, not chosen</td></tr>
+<tr><td><code>UNDERDETERMINED</code></td><td>two or more classical models: open until someone stipulates a value</td></tr>
+<tr><td><code>PARADOX</code></td><td>no classical model: the refusal is permanent, no act can lift it</td></tr>
+<tr><td><code>INPUT</code></td><td>an unverified input brought into the system: open until verified</td></tr>
+<tr><td><code>DOWNSTREAM</code></td><td>sound itself, but it reads quarantined rows below; the culprits are named</td></tr>
+</table>
+<h3>The report, section by section</h3><table>
+<tr><td><code>judge</code></td><td>the claim judged as a whole: verdict (its value as written), disposition, grade, the unverified names it rests on, and why</td></tr>
+<tr><td><code>judge.why</code></td><td>the reason in words, with what to verify</td></tr>
+<tr><td><code>judge.classical_safe</code></td><td>every statement the claim reads is verified, so the classical laws, the substitution of equivalents and the excluded middle hold for it</td></tr>
+<tr><td><code>judge.credit</code></td><td>UNREDEEMABLE: the claim is on credit and rests on a row whose ground is refuted or expired, so no later verification can redeem it</td></tr>
+<tr><td><code>judge.unredeemable</code></td><td>the rows that make the claim unredeemable</td></tr>
+<tr><td><code>judge.search_not_proof</code></td><td>rows marked verified on a search that found nothing: read as unverified, since a search proves no &#x27;none&#x27;</td></tr>
+<tr><td><code>judge.chance</code></td><td>rows with a degree between 0 and 1: chance, which no document settles</td></tr>
+<tr><td><code>what_to_check</code></td><td>the smallest sets of checks after which the claim is EARNED, REFUTED, or settled either way (SETTLED)</td></tr>
+<tr><td><code>passport</code></td><td>the defined rows that the grounding does not settle, by component, with their kind</td></tr>
+<tr><td><code>passport_rows</code></td><td>every defined row: what it holds and how it came out</td></tr>
+<tr><td><code>numeric</code></td><td>the claim read on the numeric floor: values and intervals with units, a disposition, its grade, and the next check</td></tr>
+<tr><td><code>numeric.verdict</code></td><td>the numeric claim&#x27;s value as written</td></tr>
+<tr><td><code>numeric.grade</code></td><td>the numeric verdict&#x27;s warranty grade</td></tr>
+<tr><td><code>numeric.unverified</code></td><td>the unverified rows the numbers rest on</td></tr>
+<tr><td><code>numeric.comparisons</code></td><td>which comparison each internal atom nc1, nc2, … stands for</td></tr>
+<tr><td><code>numeric.polarity</code></td><td>toward T / toward F: which way the verdict leans while it rides bounds that are unearned and load-bearing (so it is held at ON CREDIT, in either direction)</td></tr>
+<tr><td><code>numeric.missing</code></td><td>for a question the table does not determine: the facts that would settle it</td></tr>
+<tr><td><code>numeric.implicit</code></td><td>one unknown defined implicitly: whether a solution exists and is unique in the region, and how that was shown</td></tr>
+<tr><td><code>numeric.system</code></td><td>several unknowns solved as a system: how many solutions, whether the list is complete, and their certificates</td></tr>
+<tr><td><code>bounds</code></td><td>a bound over the whole box, checked by the kernel: CHECKED, FAILS (with a point), NOT FOUND or REFUSED (with the reason)</td></tr>
+<tr><td><code>epoch</code></td><td>for each expiry event: the claim read before and after it, and whether the disposition survives</td></tr>
+<tr><td><code>ledger</code></td><td>the rows as entries on documents: each claim&#x27;s disposition and assurance, a bracket per ground for what falls if that ground goes (from the book as declared to the book read strict: the blast radius), and the assumption every bracket rests on — that distinct ground names are distinct documents</td></tr>
+<tr><td><code>receipt</code></td><td>the verdict&#x27;s receipt: the claim, the rows that hold it, the verdict with its grade, the epoch, expiries, and a digest that binds them</td></tr>
+<tr><td><code>on_stipulation</code></td><td>names that earned their status on a ground the document declared as said, not shown</td></tr>
+<tr><td><code>demoted_grounds</code></td><td>rows that claimed a ground outside the admissible list and were read as unverified</td></tr>
+<tr><td><code>sets</code></td><td>the sets: each set&#x27;s earned members and non-members, a passport for every undecided cell, and the claims over the whole universe</td></tr>
+<tr><td><code>degree</code></td><td>the claim&#x27;s degree: the least and greatest probability that it is true, each end proved; with a threshold, the disposition against it</td></tr>
 </table></div><div class='lang' id='es' dir='ltr' hidden><h1>ZFL — Zero-trust Formal Language, el lenguaje del estudio (ZTL es la lógica; ZFL es cómo se escribe para ella)</h1>
 <h2>Por qué una tabla y no una sintaxis</h2><p>Todo lo que escribe aquí es UN documento: una lista de NOMBRES, cada uno diciendo de dónde le viene, más lo que usted AFIRMA sobre ellos. No hay género que declarar ni modo que elegir. Qué instrumentos responden — el suelo numérico, la oficina de pasaportes, el registro, el juez — se sigue de qué casillas rellenó.</p>
 <h2>La única regla por debajo</h2><p>La verdad no se concede a crédito. Un nombre está verificado cuando una verificación ocurrió de veras, y la columna fundamento es donde usted dice qué la produjo. Un nombre sin nada detrás no es falso — está sin verificar, que es una tercera respuesta honesta y la razón de ser de esta lógica.</p>
@@ -831,6 +1161,61 @@
 <tr><td><code>W_SYSTEM_ALL</code></td><td>every unknown (of the system, or the one unknown) carried a search region (? in [a, b]) and the region was exhausted: the answer lists ALL the solutions there, each the only one in its cube (none: the claim is refuted in the region); a cube may reach out of the region</td></tr>
 <tr><td><code>W_SYSTEM_LOCAL</code></td><td>several `?` values and a claim of as many equations were read as a SYSTEM and solved: each unknown&#x27;s interval is a cube holding a solution, the only one there (Krawczyk&#x27;s test, checked exactly); solutions outside the cube are not excluded — a system may have more than one</td></tr>
 <tr><td><code>W_UNIT_NO_VALUE</code></td><td>a unit with no value</td></tr>
+</table>
+<h2>What comes back</h2><p>One table in, one report out: the judge&#x27;s disposition of the claim, the grade of its warranty, and a section for every instrument the table called. A section that is not there was not called; one that is there says what that instrument found.</p>
+<h3>The disposition</h3><table>
+<tr><td><code>EARNED</code></td><td>true under every reading of every occurrence of the unverified values: settled whatever they turn out to be</td></tr>
+<tr><td><code>EARNED IF STABLE</code></td><td>not settled read by read, but true after every verification of the unverified values, to either answer — provided each keeps one value until then; the judge names which</td></tr>
+<tr><td><code>ON CREDIT</code></td><td>true as written now, and some verification would refute it</td></tr>
+<tr><td><code>OPEN</code></td><td>not true as written, and the verifications disagree: not established</td></tr>
+<tr><td><code>UNSEARCHED</code></td><td>not established, and nothing checked says how the verifications stand: too many repeated unverified values meet in one place for the exact pass, and the judge&#x27;s own searcher found no evidence either way within its limit; the value as written is still given</td></tr>
+<tr><td><code>REFUTED IF STABLE</code></td><td>the mirror of EARNED IF STABLE: false after every verification</td></tr>
+<tr><td><code>REFUTED</code></td><td>false under every reading of every occurrence: settled whatever the unverified values turn out to be</td></tr>
+<tr><td><code>E</code></td><td>unjudgeable: the claim rests on a name with no subject (an absent row, or an interval written backwards); nothing to verify — repair the claim or withdraw it</td></tr>
+</table>
+<h3>The warranty grade</h3><table>
+<tr><td><code>hereditary</code></td><td>no verification of any of the unverified values, in any combination, changes the verdict</td></tr>
+<tr><td><code>sound</code></td><td>every full verification agrees with the verdict, but a partial one can change it on the way</td></tr>
+<tr><td><code>sound-or-better</code></td><td>every full verification agrees with the verdict; whether partial ones can change it was not computed within the budget</td></tr>
+<tr><td><code>until-verification</code></td><td>some verification changes the verdict: it holds until then</td></tr>
+<tr><td><code>undetermined</code></td><td>the grade could not be computed within the budget: said, not guessed</td></tr>
+</table>
+<h3>The passport of a defined row</h3><table>
+<tr><td><code>GROUNDED</code></td><td>the grounding gives it a classical value: no passport is needed</td></tr>
+<tr><td><code>INTRINSIC</code></td><td>not grounded, yet exactly one classical model exists: the value is forced, not chosen</td></tr>
+<tr><td><code>UNDERDETERMINED</code></td><td>two or more classical models: open until someone stipulates a value</td></tr>
+<tr><td><code>PARADOX</code></td><td>no classical model: the refusal is permanent, no act can lift it</td></tr>
+<tr><td><code>INPUT</code></td><td>an unverified input brought into the system: open until verified</td></tr>
+<tr><td><code>DOWNSTREAM</code></td><td>sound itself, but it reads quarantined rows below; the culprits are named</td></tr>
+</table>
+<h3>The report, section by section</h3><table>
+<tr><td><code>judge</code></td><td>the claim judged as a whole: verdict (its value as written), disposition, grade, the unverified names it rests on, and why</td></tr>
+<tr><td><code>judge.why</code></td><td>the reason in words, with what to verify</td></tr>
+<tr><td><code>judge.classical_safe</code></td><td>every statement the claim reads is verified, so the classical laws, the substitution of equivalents and the excluded middle hold for it</td></tr>
+<tr><td><code>judge.credit</code></td><td>UNREDEEMABLE: the claim is on credit and rests on a row whose ground is refuted or expired, so no later verification can redeem it</td></tr>
+<tr><td><code>judge.unredeemable</code></td><td>the rows that make the claim unredeemable</td></tr>
+<tr><td><code>judge.search_not_proof</code></td><td>rows marked verified on a search that found nothing: read as unverified, since a search proves no &#x27;none&#x27;</td></tr>
+<tr><td><code>judge.chance</code></td><td>rows with a degree between 0 and 1: chance, which no document settles</td></tr>
+<tr><td><code>what_to_check</code></td><td>the smallest sets of checks after which the claim is EARNED, REFUTED, or settled either way (SETTLED)</td></tr>
+<tr><td><code>passport</code></td><td>the defined rows that the grounding does not settle, by component, with their kind</td></tr>
+<tr><td><code>passport_rows</code></td><td>every defined row: what it holds and how it came out</td></tr>
+<tr><td><code>numeric</code></td><td>the claim read on the numeric floor: values and intervals with units, a disposition, its grade, and the next check</td></tr>
+<tr><td><code>numeric.verdict</code></td><td>the numeric claim&#x27;s value as written</td></tr>
+<tr><td><code>numeric.grade</code></td><td>the numeric verdict&#x27;s warranty grade</td></tr>
+<tr><td><code>numeric.unverified</code></td><td>the unverified rows the numbers rest on</td></tr>
+<tr><td><code>numeric.comparisons</code></td><td>which comparison each internal atom nc1, nc2, … stands for</td></tr>
+<tr><td><code>numeric.polarity</code></td><td>toward T / toward F: which way the verdict leans while it rides bounds that are unearned and load-bearing (so it is held at ON CREDIT, in either direction)</td></tr>
+<tr><td><code>numeric.missing</code></td><td>for a question the table does not determine: the facts that would settle it</td></tr>
+<tr><td><code>numeric.implicit</code></td><td>one unknown defined implicitly: whether a solution exists and is unique in the region, and how that was shown</td></tr>
+<tr><td><code>numeric.system</code></td><td>several unknowns solved as a system: how many solutions, whether the list is complete, and their certificates</td></tr>
+<tr><td><code>bounds</code></td><td>a bound over the whole box, checked by the kernel: CHECKED, FAILS (with a point), NOT FOUND or REFUSED (with the reason)</td></tr>
+<tr><td><code>epoch</code></td><td>for each expiry event: the claim read before and after it, and whether the disposition survives</td></tr>
+<tr><td><code>ledger</code></td><td>the rows as entries on documents: each claim&#x27;s disposition and assurance, a bracket per ground for what falls if that ground goes (from the book as declared to the book read strict: the blast radius), and the assumption every bracket rests on — that distinct ground names are distinct documents</td></tr>
+<tr><td><code>receipt</code></td><td>the verdict&#x27;s receipt: the claim, the rows that hold it, the verdict with its grade, the epoch, expiries, and a digest that binds them</td></tr>
+<tr><td><code>on_stipulation</code></td><td>names that earned their status on a ground the document declared as said, not shown</td></tr>
+<tr><td><code>demoted_grounds</code></td><td>rows that claimed a ground outside the admissible list and were read as unverified</td></tr>
+<tr><td><code>sets</code></td><td>the sets: each set&#x27;s earned members and non-members, a passport for every undecided cell, and the claims over the whole universe</td></tr>
+<tr><td><code>degree</code></td><td>the claim&#x27;s degree: the least and greatest probability that it is true, each end proved; with a threshold, the disposition against it</td></tr>
 </table></div>
 <script>
 // ?l=xx opens the page already in that language, so a link can be handed to
