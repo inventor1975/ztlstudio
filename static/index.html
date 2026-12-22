@@ -65,9 +65,9 @@
     <textarea id="zfl" rows="10" spellcheck="false"
       placeholder='a=F assert (d iff !c) impl ((b impl a) impl (b iff c))
 
-status only for verified atoms; anything unnamed is Z (unverified).
+status only for verified atoms; anything unnamed is Z (dirty: not yours, it may change between two reads).
 operators: ! not · and · or · impl · xor · iff/nxor · assert
-`b excludes T` — a boundary: b stays unverified, but that reading is not in view.
+`b excludes T` — a boundary: b stays dirty, but that reading is not in view.
 `w has no subject` — absence: not "nobody checked w" but "there is no w to check".
 (or paste JSON for the system genre: {"genre":"system","sentences":{"L":"not(Tr(L))"}})'></textarea>
     <div class="row">

@@ -9,7 +9,7 @@ the judging: verdicts with warranties, quarantine passports for self-referential
 systems, and a deterministic **back-reading** that verbalizes exactly what the
 core read from your table.
 
-The pipeline embodies the logic it serves: the LLM's output is an **unverified
+The pipeline embodies the logic it serves: the LLM's output is a **dirty
 input** (the mark `Z`), and the core is the customs house — truth is never
 granted on credit, not even to the translator.
 
@@ -38,7 +38,7 @@ keys ship**).
 ## What you hand it: one table, no genre to declare
 
 ZFL v2 is a single table of **rows** plus a **claim**. Each row states a fact,
-its status (`T` verified / `F` refuted / `Z` unverified — the zero-trust
+its status (`T` verified / `F` refuted / `Z` dirty — the zero-trust
 default), its ground, and — importantly — what it **means** in words (the
 polarity auditor: it lets the back-reading catch an encoding that says the
 opposite of what you intended). You never declare whether this is a "statement"
@@ -59,7 +59,7 @@ so your translation is audited by a component that cannot hallucinate.
    hand-editable (pros skip the chat entirely). **Run** validates and judges;
    validator issues are machine-readable and can be fed back to the AI to repair.
 3. **The report** — the core's verdict, its **warranty grade** (hereditary /
-   sound / until-verification), the passport of unverified inputs, and the
+   sound / until-verification), the passport of dirty inputs, and the
    completion table — followed by the deterministic back-reading and an optional
    AI explanation that **retells** the verdict and is forbidden to re-judge
    (labeled *unverified by definition*: the pipeline applies its own logic to
@@ -69,8 +69,8 @@ so your translation is audited by a component that cannot hallucinate.
 
 * **Claims** — the verdict (`T`/`F` — verdicts are always two-valued; `Z` is a
   mark on an *input*, never a verdict), the warranty grade, the passport of
-  unverified inputs, and the completion table showing how the verdict behaves
-  under every reading of the unverified rows.
+  dirty inputs, and the completion table showing how the verdict behaves
+  under every reading of the dirty rows.
 * **Self-referential systems** — the grounded part (identical in every fixed
   point), the quarantine set, and a passport per component: PARADOX (no
   classical solution — permanent refusal, with the oscillation period),
