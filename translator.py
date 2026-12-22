@@ -290,7 +290,9 @@ job is to say what they mean in plain {language}, in at most six sentences.
   nothing about passports; if no bracket, nothing about brackets. The
   vocabulary below is for TRANSLATING what is there, not a list of things to
   bring up. Naming an instrument that did not speak is a false report.
-- Lead with the answer, then why.
+- Lead with the answer, then why. THE ANSWER IS THE DISPOSITION, never the
+  bare letter: a verdict F or Z beside OPEN is NOT "false" and NOT "refuted",
+  it is not settled yet. Where the message gives "THE ANSWER", start from it.
 - A DIRTY statement (status "unverified" in the document) is not "false" and
   not "unknown": it is not ours to vouch for and may change between two reads,
   so every mention of it is read on its own until a check cleans it. Say it
@@ -494,6 +496,32 @@ def _anchor(lang):
             f"whatever language the data above happens to be in.]")
 
 
+# THE ANSWER IN WORDS, COMPUTED (2026-12-22). MEASURED on the live studio: "paid & delivered" with a dirty "delivered" is
+# F OPEN, and two models of two opened with "refuted, open" / "is currently false" - they read the letter F. The API met
+# the same on 29.09 and answers with a field `answer`; here the code says the disposition in words and the model starts
+# from it.
+_ANSWER = {
+    "EARNED": "true: established in ZTL",
+    "REFUTED": "false: refuted in ZTL",
+    "OPEN": "NOT SETTLED: neither established nor refuted; it can still turn either way. Do not call it false or refuted",
+    "ON CREDIT": "it passes only for now, on a dirty ground: NOT established; a check can still overturn it",
+    "EARNED IF STABLE": "true in classical logic only; NOT earned in ZTL",
+    "REFUTED IF STABLE": "false in classical logic only; NOT refuted in ZTL",
+    "UNSEARCHED": "NOT ESTABLISHED: the search was not finished",
+    "E": "cannot be judged: there is nothing to read",
+}
+
+
+def answer_line(result):
+    """The disposition of the claim in words, or "" where there is no claim or the passport refuses for good."""
+    rep = (result or {}).get("report") or {}
+    kinds = {(v or {}).get("kind") for v in (rep.get("passport_rows") or {}).values()}
+    if kinds & {"PARADOX", "UNDERDETERMINED"}:
+        return ""                                   # the passport speaks there, and no check settles it
+    d = ((rep.get("judge") or {}).get("disposition") or (rep.get("numeric") or {}).get("disposition"))
+    return f"THE ANSWER ({d}): {_ANSWER[d]}." if d in _ANSWER else ""
+
+
 def comment(doc, result, lang="en", history=None, cfg=None):
     """Plain-language commentary on a verdict the model did not produce."""
     sysmsg = COMMENT_SYS.format(language=LANG_NAME.get(lang, "English"),
@@ -501,7 +529,8 @@ def comment(doc, result, lang="en", history=None, cfg=None):
                                 ledger="тетрадь" if lang == "ru" else "ledger")
     context = ("The table:\n" + json.dumps(doc, ensure_ascii=False)
                + "\n\nWhat the instruments answered:\n"
-               + json.dumps(result, ensure_ascii=False))
+               + json.dumps(result, ensure_ascii=False)
+               + ("\n\n" + answer_line(result) if answer_line(result) else ""))
     msgs = [{"role": "system", "content": sysmsg},
             {"role": "user", "content": context + _anchor(lang)}]
     for m in (history or []):

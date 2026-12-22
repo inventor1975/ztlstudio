@@ -255,7 +255,10 @@ def chat(messages, provider="groq", model="", key="", temperature=0.2, wait_on_l
         _usage_add(provider, model, data)
         _LAST.pm = (provider, model)
         parts = data.get("content", [])
-        return "".join(p.get("text", "") for p in parts).strip()
+        text = "".join(p.get("text", "") for p in parts).strip()
+        if not text:
+            raise ProviderError("провайдер вернул пустой ответ")
+        return text
 
     # OpenAI-compatible
     body = {"model": model, "messages": messages, "temperature": temperature}
@@ -273,7 +276,9 @@ def chat(messages, provider="groq", model="", key="", temperature=0.2, wait_on_l
     if not choices:
         raise ProviderError("провайдер вернул пустой choices")
     content = (choices[0].get("message") or {}).get("content")
-    if content is None:
+    # "" IS EMPTY TOO (2026-12-22): 2 answers of 24 came back as an empty string and were shown to the person as the
+    # answer; the chain promises that an empty answer goes to the next model.
+    if not (content or "").strip():
         raise ProviderError("провайдер вернул пустой ответ (reasoning-only/отказ?)")
     _LAST.pm = (provider, model)
     return content.strip()
