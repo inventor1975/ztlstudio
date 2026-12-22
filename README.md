@@ -62,7 +62,7 @@ so your translation is audited by a component that cannot hallucinate.
    sound / until-verification), the passport of dirty inputs, and the
    completion table — followed by the deterministic back-reading and an optional
    AI explanation that **retells** the verdict and is forbidden to re-judge
-   (labeled *unverified by definition*: the pipeline applies its own logic to
+   (labeled *dirty by definition*: the pipeline applies its own logic to
    itself).
 
 ## What the core reports

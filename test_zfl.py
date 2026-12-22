@@ -382,7 +382,7 @@ def sec13_naive_sets_are_in_the_language():
                 if want == "Z":
                     kinds = {c: p["kind"] for p in rz["report"]["passport"] for c in p["component"]}
                     want_kind = next(q["passport"] for q in st["quarantined"] if q["member"] == m)
-                    # an INPUT cell no definition reads is, in ZFL, simply an unverified row (no system to join)
+                    # an INPUT cell no definition reads is, in ZFL, simply a dirty row (no system to join)
                     plain_input = (want_kind == "INPUT" and cl not in kinds and any(
                         r_["name"] == cl and r_["status"] == "unverified" for r_ in zfl.coerce(
                             {"rows": [], "sets": ex, "claim": cl})["rows"]))
@@ -750,7 +750,7 @@ def sec19_ztl_i_degrees():
         assert zfl.run(zfl.coerce({"rows": [S("search")], "claim": "no_root"}))["report"]["judge"]["disposition"] == "EARNED"
     finally:
         zfl._row_mark = real_m
-    print("   a search that found nothing: the row is read as not verified (OPEN, W_SEARCH_NOT_PROOF, offered to")
+    print("   a search that found nothing: the row is read as dirty (OPEN, W_SEARCH_NOT_PROOF, offered to")
     print("   prove); the same row on a document EARNED; sabotage (search read as proof) caught")
     # CLASSICAL REASONING IS SAFE only where every statement read is clean (2026-11-06, ZAxiomsRead)
     C = lambda n, **k: dict({"name": n, "status": "verified", "ground": "m", "means": n}, **k)
@@ -772,7 +772,7 @@ def sec19_ztl_i_degrees():
         if backread.факты(e["doc"])["claim_bypassed_passport"]:
             hits[e.get("kind")] = hits.get(e.get("kind"), 0) + 1
     assert not hits.get("numbers") and not hits.get("audit") and not hits.get("paradox"), hits
-    print(f"   the mirror's claim note: a ^ b on unverified rows yes, degrees no; over the catalogue {hits}")
+    print(f"   the mirror's claim note: a ^ b on dirty rows yes, degrees no; over the catalogue {hits}")
 
 
 def sec22_a_system_with_sin_cos_tan_in_a_search_region():
@@ -1117,7 +1117,7 @@ def sec8_the_credit_that_cannot_be_redeemed():
     `until-verification` ("go and check") about the very name the passport
     called a PERMANENT refusal ("there is nothing to check, ever"). Three
     invariants here — the mark appears where the ring is dead, it does NOT
-    appear on an ordinary unverified atom, and the verdict itself is
+    appear on an ordinary dirty atom, and the verdict itself is
     untouched (the core computed it correctly; only what the marking could
     not say is added beside it)."""
     print("\n### 8. a credit that cannot be redeemed says so")
@@ -1132,7 +1132,7 @@ def sec8_the_credit_that_cannot_be_redeemed():
     assert j["verdict"] == "Z", j                     # nor the verdict
     print("   the liar: grade untouched, credit marked UNREDEEMABLE")
 
-    # An ordinary unverified atom is a real credit — it must NOT be marked.
+    # An ordinary dirty atom is a real credit — it must NOT be marked.
     plain = {"claim": "p", "rows": [
         {"name": "p", "means": "the cat lives next door",
          "status": "unverified", "ground": ""}]}
@@ -1209,7 +1209,7 @@ def sec9_the_world_has_a_clock_too():
 
 def sec10_what_the_ground_holds_and_what_to_check():
     """After the verdict, the report says what each ground holds and how it
-    came out, and — for a claim still resting on unverified inputs — which
+    came out, and — for a claim still resting on dirty inputs — which
     of them to check, by GUARANTEE and by POSSIBILITY (2026-09-24)."""
     print("\n### 10. What the ground holds, and what to check")
     yablo = {"rows": [
@@ -1230,6 +1230,11 @@ def sec10_what_the_ground_holds_and_what_to_check():
     assert w["EARNED"]["guaranteed"] == [["p"]], w
     assert w["REFUTED"]["no_possible_set"] is True, w
     assert rep["judge"]["why"], rep["judge"]
+    # IF STABLE says "classical" first (2026-12-22, the curator): true in ZTL is EARNED alone
+    assert rep["judge"]["disposition"] == "EARNED IF STABLE", rep["judge"]
+    assert rep["judge"]["why"].startswith("true in CLASSICAL logic, NOT earned in ZTL while ['p']"), rep["judge"]["why"]
+    no = zfl.run(unverified("p & ~p", "p"))["report"]["judge"]
+    assert no["disposition"] == "REFUTED IF STABLE" and no["why"].startswith("false in CLASSICAL logic, NOT refuted in ZTL"), no
     w = zfl.run(unverified("p & (q | r)", "p", "q", "r"))["report"]["what_to_check"]
     assert w["EARNED"]["possible"] == [["p", "q"], ["p", "r"]] and w["EARNED"]["no_guaranteed_set"], w
     w = zfl.run(unverified("a & b & c & d & e & f & g", *"abcdefg"))["report"]["what_to_check"]
@@ -1250,7 +1255,7 @@ def sec10_what_the_ground_holds_and_what_to_check():
     done = {"claim": "p", "rows": [{"name": "p", "means": "p", "status": "verified", "ground": "doc"}]}
     assert "what_to_check" not in zfl.run(done)["report"]
     print("   every defined row reports its kind, value and what it reads;")
-    print("   a claim on unverified inputs reports what to check, by guarantee")
+    print("   a claim on dirty inputs reports what to check, by guarantee")
     print("   and by possibility, says so when no set will do; read-once claims have")
     print("   no cap (seven inputs answered), repeated inputs too up to six of them.")
 
@@ -1350,8 +1355,10 @@ def sec12_a_bound_over_the_whole_box_by_certificate():
         worst = max(worst, time.process_time() - t)
     # CPU time, not wall time, and a bound that tells a stall from a busy machine (2026-12-02). MEASURED: this loop's
     # worst document 1.78 s wall alone; under run_all (30 stands at once, beside a training run) 12.2 s wall and 5.8 s
-    # CPU. The stall this guards against held a worker for minutes; 8 s CPU catches that and survives the load.
-    assert worst < 8, worst
+    # CPU. The stall this guards against held a worker for minutes. 2026-12-04, MEASURED on GitHub's runner (the
+    # regression workflow): 10.0 s and 10.2 s CPU on two runs, both over the 8 s set on 12-02 — the runner's CPU is
+    # slower than ours, not the code (the commits changed only Lean). 30 s CPU still catches a minutes-long stall.
+    assert worst < 30, worst
     print(f"   a public service: the worst probed document (products up to 200 factors, 4 certificates "
           f"asked, {zfl.MAX_CERTIFICATES} read) took {worst:.2f} s")
 
@@ -1549,10 +1556,10 @@ def sec26_the_cheapest_order_of_checks():
     # the cost as a JSON number, and a fraction
     cp2 = rep({"rows": [U("a", 1), U("b", "1/2")], "claim": "a & b"})["check_plan"]
     assert cp2["worst_case"]["cost"] == "3/2" and cp2["worst_case"]["plan"]["check"] == "b", cp2
-    # a verified row keeps its cost and is not asked; the plan is over the unverified ones
+    # a verified row keeps its cost and is not asked; the plan is over the dirty ones
     V = dict(U("a", "100"), status="verified", ground="doc")
     cp3 = rep({"rows": [V, U("b", "5"), U("c", "2")], "claim": C})["check_plan"]
-    # (a = T: the claim is now b; c is still unverified but no branch needs it - the plan asks b alone)
+    # (a = T: the claim is now b; c is still dirty but no branch needs it - the plan asks b alone)
     assert cp3["dirty"] == ["b", "c"] and cp3["worst_case"]["cost"] == "5" and cp3["worst_case"]["plan"]["check"] == "b" \
         and cp3["worst_case"]["checks_at_most"] == 1, cp3
     # REFUSALS. One cost missing: named, no guess. Bad costs, a cost on a defined row: the document is refused.

@@ -229,7 +229,7 @@ RULES, and they are not stylistic:
   believe or remember — those stay "unverified". The studio tells the person
   that the row rests on your proof, so they can redo it.
 - A SEARCH THAT FOUND NOTHING proves no "none" and no "for all": a row that
-  rests on one gets ground_kind "search" (it is read as not verified), or the
+  rests on one gets ground_kind "search" (it is read as dirty), or the
   row states the bound the search covered ("no case among the 2 000 records
   checked") and is grounded as that. A search that FOUND something grounds the
   found thing (a document or an act), not "search".
@@ -291,12 +291,17 @@ job is to say what they mean in plain {language}, in at most six sentences.
   vocabulary below is for TRANSLATING what is there, not a list of things to
   bring up. Naming an instrument that did not speak is a false report.
 - Lead with the answer, then why.
-- "Unverified" is not "false" and not "unknown": it means no verification was
-  produced. Say it that way.
+- A DIRTY statement (status "unverified" in the document) is not "false" and
+  not "unknown": it is not ours to vouch for and may change between two reads,
+  so every mention of it is read on its own until a check cleans it. Say it
+  that way, and never call it "unverified" or "not checked".
+- "EARNED IF STABLE" means true in CLASSICAL logic only, where a statement has
+  one value wherever it is mentioned; in ZTL it is NOT earned. "REFUTED IF
+  STABLE" likewise: false in classical logic, NOT refuted in ZTL.
 - A SOLVED VALUE ON CREDIT MEANS THE PREMISES WERE, NOT THE ARITHMETIC. The
   derivation is exact; a derived value simply inherits the weakest ground it
   came from. Never suggest the calculation lacked checking — say which
-  inputs are unverified and that documenting them would settle it.
+  inputs are dirty and that documenting them would settle it.
 - Use the words from the vocabulary and no foreign ones: the ledger is
   "{ledger}", not "ledger".
 - If the report names weak links or cures, say what would settle the matter.
@@ -342,7 +347,7 @@ def _invented_grounds(doc, history):
                         "where": f"row {i} / ground",
                         "hint": f"'{g}' was never mentioned — the model "
                                 f"supplied it. If no such document exists, "
-                                f"this row is unverified."})
+                                f"this row is dirty."})
     return out
 
 

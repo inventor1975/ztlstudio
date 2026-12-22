@@ -207,7 +207,7 @@ function renderStatement(rep, out) {
   if (rep.joint) out.appendChild(el("div",
     `<p class="issue warning"><b>${rep.joint.includes("smallest sets")
         ? "a set at a time, not a ground" : "together, or not at all"}:</b> ${esc(rep.joint)}</p>`));
-  // A verdict that reads none of its unverified atoms (the Girard cell).
+  // A verdict that reads none of its dirty atoms (the Girard cell).
   if (rep.frame) out.appendChild(el("div",
     `<p class="issue warning"><b>frame:</b> ${esc(rep.frame)}</p>`));
   if (rep.boundary) {
@@ -228,7 +228,7 @@ function renderStatement(rep, out) {
     let rows = rep.completions.map(c =>
       `<tr><td>${esc(c.case)}</td><td class="verdict"><span class="${esc(c.value)}">${esc(c.value)}</span></td></tr>`).join("");
     out.appendChild(el("table",
-      `<tr><th>completion of the unverified</th><th>value</th></tr>${rows}`));
+      `<tr><th>completion of the dirty</th><th>value</th></tr>${rows}`));
   }
 }
 
@@ -483,7 +483,7 @@ function renderRefute(res, out) {
   let head, body;
   if (res.outcome === "CONFIRMED") {
     head = "✅ CONFIRMED";
-    body = "Holds under every assignment — including any unverified (Z) inputs.";
+    body = "Holds under every assignment — including any dirty (Z) inputs.";
   } else if (res.outcome === "REFUTED_CLASSICAL") {
     head = "❌ REFUTED (classically)";
     body = "Fails already on verified inputs — a plain logic error.<br>" +
@@ -493,8 +493,8 @@ function renderRefute(res, out) {
     const zs = Object.entries(res.counterexample).filter(([, v]) => v === "Z")
       .map(([a]) => a).join(", ");
     body = "Holds when every input is verified, but BREAKS when an input is " +
-           "unverified — silent trust laundering.<br>killing marking: <code>" +
-           cefmt(res.counterexample) + "</code>  (unverified: " + zs + ")";
+           "dirty — silent trust laundering.<br>killing marking: <code>" +
+           cefmt(res.counterexample) + "</code>  (dirty: " + zs + ")";
   }
   const atoms = (res.atoms || []).join(", ") || "(none)";
   out.appendChild(el("div",
@@ -509,7 +509,7 @@ function renderLogicMap(map, out) {
   const wfmt = w => Object.entries(w || {}).map(([a, v]) => `${a}=${v}`).join(", ");
   let cur = map.currency, head, cls;
   if (cur.kind === "free-truth") { head = "🟢 FREE TRUTH — a guarded ZTL tautology"; cls = "ok"; }
-  else if (cur.kind === "on-credit") { head = "🟡 ON CREDIT — classically valid, breaks on unverified input"; cls = "warn"; }
+  else if (cur.kind === "on-credit") { head = "🟡 ON CREDIT — classically valid, breaks on dirty input"; cls = "warn"; }
   else { head = "⚪ CONTINGENT — depends on the facts"; cls = "dim"; }
   let html = `<div class="card"><h3>Logic map</h3>`
     + `<p><code>${esc2(map.formula)}</code></p>`
